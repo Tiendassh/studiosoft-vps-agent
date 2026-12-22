@@ -14,10 +14,13 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 echo "=== StudioSoft VPS Agent: instalación inicial ==="
-echo "El token de GitHub solo se usará para descargar el repo privado; no se guardará."
-read -r -s -p "GitHub fine-grained token (Contents: Read-only para studiosoft-vps-agent): " GH_TOKEN
-echo
-if [[ -z "$GH_TOKEN" ]]; then echo "Falta el token de GitHub; cancelando."; exit 1; fi
+GH_TOKEN=""
+if [[ ! -d "$APP_DIR/.git" ]]; then
+  echo "El repositorio es privado: hace falta un token GitHub fine-grained con Contents: Read-only."
+  read -r -s -p "GitHub token (no se guardará): " GH_TOKEN
+  echo
+  if [[ -z "$GH_TOKEN" ]]; then echo "Falta el token de GitHub; cancelando."; exit 1; fi
+fi
 read -r -s -p "Token de @Studiosoft_bot (BotFather): " BOT_TOKEN
 echo
 if [[ -z "$BOT_TOKEN" ]]; then echo "Falta el token del bot; cancelando."; exit 1; fi
@@ -34,7 +37,11 @@ fi
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" "$APP_DIR" "$WORKSPACE"
 
 if [[ -d "$APP_DIR/.git" ]]; then
-  git -C "$APP_DIR" pull --ff-only
+  if [[ -n "$GH_TOKEN" ]]; then
+    AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+    git -C "$APP_DIR" -c "http.extraheader=AUTHORIZATION: basic $AUTH_HEADER" pull --ff-only
+    unset AUTH_HEADER
+  fi
 else
   AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
   git -c "http.extraheader=AUTHORIZATION: basic $AUTH_HEADER" clone "$REPO_URL" "$APP_DIR"
