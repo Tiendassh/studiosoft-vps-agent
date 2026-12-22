@@ -20,3 +20,8 @@ See `deploy/install-ubuntu.sh`. The installer asks for the Telegram bot token an
 
 ## Current limitation
 Task execution is not enabled in this MVP. The next milestone will add a bounded OpenCode/Ollama adapter after checking which backend is actually installed and working on the target VPS.
+
+
+## Autonomous task worker (first milestone)
+
+See [the read-only GitHub task queue setup](docs/first-autonomous-milestone.md). This worker inventories selected project metadata only; it does not run commands or modify project files. The VPS setup requires a repository-scoped GitHub fine-grained token with Issues read/write permission.
