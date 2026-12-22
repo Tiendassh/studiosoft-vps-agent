@@ -12,7 +12,7 @@ The issue body must contain one line with the project directory name:
 
 `project: deliveryplus-final-googleai`
 
-The directory must already exist directly under `/home/studiosoft/projects`. The worker only accepts issues authored by the configured task author (default: `Tiendassh`). It posts one report comment and marks it with an internal marker to avoid processing it again.
+The directory must already exist directly under `/home/studiosoft/projects`. The worker only accepts issues authored by the configured task author (default: `Tiendassh`). It sends the full report privately to the administrator through Telegram. GitHub receives only a short completion marker to avoid processing the task again.
 
 ## GitHub token
 
@@ -56,6 +56,6 @@ systemctl disable --now studiosoft-readonly-worker
 - Skips common dependency/build directories, symlinks, environment files, and credential filenames.
 - Maximum 250 inventoried files and bounded manifest reads.
 - Only owner-authored task issues with the explicit title prefix are processed.
-- One report comment per task; no code changes.
+- One private Telegram report per task; only a generic completion marker is posted publicly; no code changes.
 
 This is the first autonomous milestone, not yet an autonomous coding agent. A later milestone must add a separately sandboxed writer, approved test-command allowlists, branch/PR delivery, and explicit approval before production changes.
