@@ -24,4 +24,4 @@ Task execution is not enabled in this MVP. The next milestone will add a bounded
 
 ## Autonomous task worker (first milestone)
 
-See [the read-only GitHub task queue setup](docs/first-autonomous-milestone.md). This worker inventories selected project metadata only; it does not run commands or modify project files. The VPS setup requires a repository-scoped GitHub fine-grained token with Issues read/write permission.
+See [the read-only GitHub task queue setup](docs/first-autonomous-milestone.md). This worker inventories selected project metadata only; it does not run commands or modify project files. The worker reads public issues without a GitHub token and sends reports privately through the existing Telegram bot.
