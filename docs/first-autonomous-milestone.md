@@ -12,7 +12,7 @@ The issue body must contain one line with the project directory name:
 
 `project: deliveryplus-final-googleai`
 
-The directory must already exist directly under `/home/studiosoft/projects`. The worker only accepts issues authored by the configured task author (default: `Tiendassh`). It sends the full report privately to the administrator through Telegram. GitHub receives only a short completion marker to avoid processing the task again.
+The directory must already exist directly under `/home/studiosoft/projects`. The worker only accepts issues authored by the configured task author (default: `Tiendassh`). It sends the full report privately to the administrator through Telegram. GitHub receives only a short completion marker to avoid processing the task again. **This repository is public:** issue titles and the `project:` alias are visible publicly. Never put credentials, customer data, private URLs, or confidential project details in an issue; use a neutral project alias.
 
 ## GitHub token
 
