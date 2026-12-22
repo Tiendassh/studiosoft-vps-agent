@@ -9,23 +9,20 @@ SERVICE_FILE="/etc/systemd/system/studiosoft-vps-agent.service"
 WORKSPACE="/home/studiosoft/projects"
 
 if [[ $EUID -ne 0 ]]; then
-  echo "Ejecutá este instalador como root: sudo bash $0"
+  echo "Ejecutá como root: sudo bash $0"
   exit 1
 fi
 
 echo "=== StudioSoft VPS Agent: instalación inicial ==="
-echo "El token se solicitará aquí y no se enviará a Telegram ni a GitHub."
-read -r -s -p "Pegá el token de @Studiosoft_bot: " BOT_TOKEN
+echo "El token de GitHub solo se usará para descargar el repo privado; no se guardará."
+read -r -s -p "GitHub fine-grained token (Contents: Read-only para studiosoft-vps-agent): " GH_TOKEN
 echo
-if [[ -z "$BOT_TOKEN" ]]; then echo "Token vacío; cancelando."; exit 1; fi
-read -r -p "Tu Telegram numeric user ID (si no lo sabés, escribí PENDIENTE): " ADMIN_ID
-if [[ ! "$ADMIN_ID" =~ ^[0-9]+$ ]]; then
-  echo "Necesito tu ID numérico para habilitar acceso. No lo inventes."
-  echo "Abrí Telegram, enviá /id cuando el bot esté en marcha y luego ejecutá:"
-  echo "  sudo nano $ENV_FILE"
-  echo "  sudo systemctl restart studiosoft-vps-agent"
-  ADMIN_ID="0"
-fi
+if [[ -z "$GH_TOKEN" ]]; then echo "Falta el token de GitHub; cancelando."; exit 1; fi
+read -r -s -p "Token de @Studiosoft_bot (BotFather): " BOT_TOKEN
+echo
+if [[ -z "$BOT_TOKEN" ]]; then echo "Falta el token del bot; cancelando."; exit 1; fi
+read -r -p "Tu Telegram numeric user ID (si no lo sabés, Enter para configurarlo después): " ADMIN_ID
+if [[ ! "$ADMIN_ID" =~ ^[0-9]+$ ]]; then ADMIN_ID="0"; fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
@@ -39,8 +36,11 @@ install -d -o "$SERVICE_USER" -g "$SERVICE_USER" "$APP_DIR" "$WORKSPACE"
 if [[ -d "$APP_DIR/.git" ]]; then
   git -C "$APP_DIR" pull --ff-only
 else
-  git clone "$REPO_URL" "$APP_DIR"
+  AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+  git -c "http.extraheader=AUTHORIZATION: basic $AUTH_HEADER" clone "$REPO_URL" "$APP_DIR"
+  unset AUTH_HEADER
 fi
+unset GH_TOKEN
 chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"
 
 python3 -m venv "$APP_DIR/.venv"
@@ -91,6 +91,8 @@ systemctl enable --now studiosoft-vps-agent
 sleep 2
 systemctl --no-pager --full status studiosoft-vps-agent || true
 echo
-echo "Instalación terminada. Si ADMIN_ID quedó en 0, el bot aún no autoriza usuarios."
+echo "Instalación terminada."
+echo "En Telegram abrí @Studiosoft_bot y enviá /id para obtener tu ID."
+echo "Si ADMIN_ID quedó en 0: sudo nano $ENV_FILE ; completá TELEGRAM_ADMIN_ID y guardá."
+echo "Luego: sudo systemctl restart studiosoft-vps-agent"
 echo "Logs: journalctl -u studiosoft-vps-agent -n 50 --no-pager"
-echo "Para configurar el ID: sudo nano $ENV_FILE && sudo systemctl restart studiosoft-vps-agent"
