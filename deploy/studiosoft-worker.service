@@ -1,0 +1,26 @@
+[Unit]
+Description=StudioSoft Read-only GitHub Task Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=studiosoft
+Group=studiosoft
+WorkingDirectory=/opt/studiosoft-vps-agent
+EnvironmentFile=/etc/studiosoft-vps-agent.env
+ExecStart=/opt/studiosoft-vps-agent/.venv/bin/python /opt/studiosoft-vps-agent/worker.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadOnlyPaths=/home/studiosoft/projects
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target
