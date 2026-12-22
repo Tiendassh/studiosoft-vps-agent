@@ -6,9 +6,7 @@ import logging
 import os
 import shutil
 import socket
-import subprocess
 from pathlib import Path
-
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
@@ -18,16 +16,14 @@ WORKSPACE = Path(os.environ.get("STUDIOSOFT_WORKSPACE", "/home/studiosoft/projec
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 OPENCODE_BIN = os.environ.get("OPENCODE_BIN", "opencode")
 
-logging.basicConfig(
-    level=os.environ.get("LOG_LEVEL", "INFO"),
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
+logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"),
+                    format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("studiosoft")
 
 
 def authorized(update: Update) -> bool:
     user = update.effective_user
-    return bool(user and user.id == ADMIN_ID)
+    return bool(user and ADMIN_ID > 0 and user.id == ADMIN_ID)
 
 
 async def guard(update: Update) -> bool:
@@ -43,48 +39,44 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await guard(update):
         return
     await update.effective_message.reply_text(
-        "¡Hola! Soy StudioSoft VPS Agent. Estoy conectado.\n"
-        "Usá /help para ver los comandos disponibles."
-    )
+        "¡Hola! Soy StudioSoft VPS Agent. Estoy conectado.\nUsá /help para ver los comandos.")
 
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await guard(update):
         return
     await update.effective_message.reply_text(
-        "Comandos disponibles:\n"
-        "/start — iniciar\n/help — ayuda\n/id — mostrar tu ID de Telegram\n"
-        "/status — estado del agente y motores\n/projects — listar proyectos"
-    )
+        "Comandos disponibles:\n/start — iniciar\n/help — ayuda\n/id — mostrar tu ID de Telegram\n"
+        "/status — estado del agente y motores\n/projects — listar proyectos")
 
 
 async def id_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not await guard(update):
-        return
-    await update.effective_message.reply_text(f"Tu Telegram user ID es: {update.effective_user.id}")
+    # Deliberately public: reveals only the sender's own numeric Telegram ID,
+    # allowing first-time setup when the admin ID has not yet been configured.
+    user = update.effective_user
+    if user:
+        suffix = "\nTodavía no estás autorizado; pasale este número al administrador de la VPS." if not authorized(update) else ""
+        await update.effective_message.reply_text(f"Tu Telegram user ID es: {user.id}{suffix}")
 
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await guard(update):
         return
-    ollama = "no comprobado"
+    ollama = "no disponible"
     try:
         import urllib.request
         with urllib.request.urlopen(OLLAMA_URL.rstrip("/") + "/api/tags", timeout=3) as response:
             ollama = f"disponible (HTTP {response.status})"
     except Exception:
-        ollama = "no disponible"
+        pass
     opencode = shutil.which(OPENCODE_BIN) or "no encontrado"
     disk = shutil.disk_usage("/")
     await update.effective_message.reply_text(
         "StudioSoft VPS Agent: activo\n"
-        f"Host: {socket.gethostname()}\n"
-        f"Workspace: {WORKSPACE}\n"
-        f"Ollama: {ollama}\n"
-        f"OpenCode: {opencode}\n"
+        f"Host: {socket.gethostname()}\nWorkspace: {WORKSPACE}\n"
+        f"Ollama: {ollama}\nOpenCode: {opencode}\n"
         f"Disco libre: {disk.free // (1024**3)} GiB\n"
-        "Ejecución de tareas: deshabilitada hasta completar la configuración segura."
-    )
+        "Ejecución de tareas: todavía deshabilitada; falta validar el backend local.")
 
 
 async def projects(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
