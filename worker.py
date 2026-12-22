@@ -32,14 +32,17 @@ def repo_path(path):
     return "/repos/" + urllib.parse.quote(REPO, safe="/") + path
 
 def parse_project(body):
-    match = re.search(r"(?im)^project\\s*:\\s*([A-Za-z0-9._-]+)\\s*$", body or "")
+    match = re.search(r"(?im)^project\s*:\s*([A-Za-z0-9._-]+)\s*$", body or "")
     if not match or match.group(1) in {".", ".."}:
         raise ValueError("Falta una línea project: NOMBRE válida en el cuerpo de la tarea.")
     return match.group(1)
 
 def inventory(project_name):
-    root = (WORKSPACE / project_name).resolve()
-    if root.parent != WORKSPACE or not root.is_dir() or root.is_symlink():
+    candidate = WORKSPACE / project_name
+    if candidate.is_symlink():
+        raise ValueError("No se permiten proyectos que sean enlaces simbólicos.")
+    root = candidate.resolve()
+    if root.parent != WORKSPACE or not root.is_dir():
         raise ValueError("El proyecto no existe directamente dentro del workspace permitido.")
     files, dirs = [], []
     for current, dirnames, filenames in os.walk(root, followlinks=False):
@@ -78,16 +81,16 @@ def inventory(project_name):
                 manifests.append("- " + rel + ": " + ", ".join(lines[:12])[:1000])
         except Exception as exc:
             manifests.append("- " + rel + ": no se pudo resumir (" + type(exc).__name__ + ")")
-    tree = "\\n".join("- " + x for x in sorted(dirs)[:80])
-    listing = "\\n".join("- " + rel for rel, _ in files)
+    tree = "\n".join("- " + x for x in sorted(dirs)[:80])
+    listing = "\n".join("- " + rel for rel, _ in files)
     ext_text = ", ".join(f"{k}: {v}" for k, v in sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:20])
-    return ("## Informe de análisis (solo lectura): " + project_name + "\\n\\n"
-        + f"- Ruta: {root}\\n- Archivos inspeccionados: {len(files)} (límite {MAX_FILES})\\n"
-        + f"- Directorios: {len(dirs)}\\n- Tipos de archivo: {ext_text or 'sin datos'}\\n\\n"
-        + "### Archivos de referencia\\n" + ("\\n".join(manifests) or "- No se encontraron manifiestos/README reconocidos.")
-        + "\\n\\n### Directorios\\n" + (tree or "- (raíz)")
-        + "\\n\\n### Inventario de archivos\\n" + (listing or "- No se encontraron archivos.")
-        + "\\n\\nEste informe es un inventario estático. No se ejecutó código ni se modificó ningún archivo.")
+    return ("## Informe de análisis (solo lectura): " + project_name + "\n\n"
+        + f"- Ruta: {root}\n- Archivos inspeccionados: {len(files)} (límite {MAX_FILES})\n"
+        + f"- Directorios: {len(dirs)}\n- Tipos de archivo: {ext_text or 'sin datos'}\n\n"
+        + "### Archivos de referencia\n" + ("\n".join(manifests) or "- No se encontraron manifiestos/README reconocidos.")
+        + "\n\n### Directorios\n" + (tree or "- (raíz)")
+        + "\n\n### Inventario de archivos\n" + (listing or "- No se encontraron archivos.")
+        + "\n\nEste informe es un inventario estático. No se ejecutó código ni se modificó ningún archivo.")
 
 def process(issue):
     number = issue["number"]
@@ -98,9 +101,9 @@ def process(issue):
         project = parse_project(issue.get("body") or "")
         report = inventory(project)
     except Exception as exc:
-        report = ("## StudioSoft: tarea no completada\\n\\nNo pude analizar esta solicitud: "
+        report = ("## StudioSoft: tarea no completada\n\nNo pude analizar esta solicitud: "
                   + type(exc).__name__ + ": " + str(exc)[:500]
-                  + "\\n\\nNo se modificó ningún archivo.")
+                  + "\n\nNo se modificó ningún archivo.")
     api("POST", repo_path(f"/issues/{number}/comments"), {"body": report[:60000]})
     api("PUT", repo_path(f"/issues/{number}/labels"),
         {"labels": [x for x in labels if x not in {QUEUE_LABEL, BUSY_LABEL}] + [DONE_LABEL]})
