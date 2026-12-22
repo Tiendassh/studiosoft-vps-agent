@@ -14,6 +14,7 @@ SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".next", "d
 SKIP_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
 SAFE_SUMMARY_FILES = {"README.md", "package.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "composer.json", "Gemfile"}
 TASK_PREFIX = "[STUDIOSOFT:ANALYZE]"
+TASK_AUTHOR = os.environ.get("STUDIOSOFT_TASK_AUTHOR", "Tiendassh")
 REPORT_MARKER = "<!-- studiosoft:read-only-report -->"
 log = logging.getLogger("studiosoft.worker")
 
@@ -114,7 +115,8 @@ def main():
         try:
             issues = api("GET", repo_path("/issues?state=open&per_page=30"))
             for issue in issues:
-                if "pull_request" not in issue and (issue.get("title") or "").startswith(TASK_PREFIX):
+                if ("pull_request" not in issue and (issue.get("title") or "").startswith(TASK_PREFIX)
+                    and (issue.get("user") or {}).get("login") == TASK_AUTHOR):
                     process(issue)
         except urllib.error.HTTPError as exc: log.error("GitHub API error: HTTP %s", exc.code)
         except Exception: log.exception("Worker cycle failed")
