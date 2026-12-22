@@ -5,33 +5,30 @@ import json, logging, os, re, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API = "https://api.github.com"
-TOKEN = os.environ["STUDIOSOFT_GITHUB_TOKEN"]
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 ADMIN_ID = int(os.environ["TELEGRAM_ADMIN_ID"])
 REPO = os.environ.get("STUDIOSOFT_GITHUB_REPOSITORY", "Tiendassh/studiosoft-vps-agent")
+TASK_AUTHOR = os.environ.get("STUDIOSOFT_TASK_AUTHOR", "Tiendassh")
 WORKSPACE = Path(os.environ.get("STUDIOSOFT_WORKSPACE", "/home/studiosoft/projects")).resolve()
-POLL_SECONDS = max(30, int(os.environ.get("STUDIOSOFT_POLL_SECONDS", "60")))
+STATE_FILE = Path(os.environ.get("STUDIOSOFT_STATE_FILE", "/var/lib/studiosoft-readonly-worker/processed.json"))
+POLL_SECONDS = max(90, int(os.environ.get("STUDIOSOFT_POLL_SECONDS", "120")))
 MAX_FILES, MAX_FILE_BYTES = 250, 48000
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".next", "dist", "build"}
 SKIP_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
 SAFE_SUMMARY_FILES = {"README.md", "package.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "composer.json", "Gemfile"}
 TASK_PREFIX = "[STUDIOSOFT:ANALYZE]"
-TASK_AUTHOR = os.environ.get("STUDIOSOFT_TASK_AUTHOR", "Tiendassh")
-REPORT_MARKER = "<!-- studiosoft:read-only-report -->"
 log = logging.getLogger("studiosoft.worker")
 
-def api(method, path, payload=None):
-    data = None if payload is None else json.dumps(payload).encode()
-    req = urllib.request.Request(API + path, data=data, method=method, headers={
-        "Accept": "application/vnd.github+json", "Authorization": f"Bearer {TOKEN}",
-        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "StudioSoft-VPS-Agent",
-        **({"Content-Type": "application/json"} if data else {})})
+def api(path):
+    req = urllib.request.Request(API + path, headers={
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "StudioSoft-VPS-Agent"})
     with urllib.request.urlopen(req, timeout=20) as response:
         raw = response.read(1_000_000)
         return json.loads(raw) if raw else None
 
 def notify_admin(message):
-    # Reports are private; GitHub issue comments contain only a completion marker.
     endpoint = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
     chunks = [message[i:i + 3800] for i in range(0, len(message), 3800)] or ["StudioSoft terminó una tarea."]
     for chunk in chunks:
@@ -40,8 +37,21 @@ def notify_admin(message):
         with urllib.request.urlopen(req, timeout=20) as response:
             response.read(4096)
 
-def repo_path(path):
-    return "/repos/" + urllib.parse.quote(REPO, safe="/") + path
+def load_state():
+    try:
+        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        return set(str(x) for x in data.get("processed_issue_ids", []))
+    except FileNotFoundError:
+        return set()
+    except Exception:
+        log.exception("Could not read state file; refusing to overwrite it")
+        raise
+
+def save_state(processed):
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temp = STATE_FILE.with_suffix(".tmp")
+    temp.write_text(json.dumps({"processed_issue_ids": sorted(processed)}, indent=2), encoding="utf-8")
+    os.replace(temp, STATE_FILE)
 
 def parse_project(body):
     match = re.search(r"(?im)^project\s*:\s*([A-Za-z0-9._-]+)\s*$", body or "")
@@ -104,10 +114,9 @@ def inventory(project_name):
         + "\n\n### Inventario de archivos\n" + (listing or "- No se encontraron archivos.")
         + "\n\nEste informe es un inventario estático. No se ejecutó código ni se modificó ningún archivo.")
 
-def process(issue):
-    number = issue["number"]
-    comments = api("GET", repo_path(f"/issues/{number}/comments?per_page=100"))
-    if any(REPORT_MARKER in (c.get("body") or "") for c in comments): return
+def process(issue, processed):
+    issue_id = str(issue["id"])
+    if issue_id in processed: return
     try:
         project = parse_project(issue.get("body") or "")
         report = inventory(project)
@@ -115,10 +124,10 @@ def process(issue):
         report = ("## StudioSoft: tarea no completada\n\nNo pude analizar esta solicitud: "
                   + type(exc).__name__ + ": " + str(exc)[:500]
                   + "\n\nNo se modificó ningún archivo.")
-    notify_admin("StudioSoft — tarea #" + str(number) + "\n\n" + report)
-    api("POST", repo_path(f"/issues/{number}/comments"),
-        {"body": REPORT_MARKER + "\n\nTarea procesada. El informe fue enviado de forma privada al administrador por Telegram."})
-    log.info("Reported read-only task issue=%s", number)
+    notify_admin("StudioSoft — tarea #" + str(issue["number"]) + "\n\n" + report)
+    processed.add(issue_id)
+    save_state(processed)
+    log.info("Reported read-only task issue=%s", issue["number"])
 
 def main():
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"),
@@ -126,11 +135,13 @@ def main():
     log.info("Read-only issue worker started repo=%s workspace=%s", REPO, WORKSPACE)
     while True:
         try:
-            issues = api("GET", repo_path("/issues?state=open&per_page=30"))
+            processed = load_state()
+            repo_path = "/repos/" + urllib.parse.quote(REPO, safe="/")
+            issues = api(repo_path + "/issues?state=open&per_page=30")
             for issue in issues:
                 if ("pull_request" not in issue and (issue.get("title") or "").startswith(TASK_PREFIX)
                     and (issue.get("user") or {}).get("login") == TASK_AUTHOR):
-                    process(issue)
+                    process(issue, processed)
         except urllib.error.HTTPError as exc: log.error("GitHub API error: HTTP %s", exc.code)
         except Exception: log.exception("Worker cycle failed")
         time.sleep(POLL_SECONDS)
