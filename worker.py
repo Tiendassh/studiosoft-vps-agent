@@ -6,6 +6,8 @@ from pathlib import Path
 
 API = "https://api.github.com"
 TOKEN = os.environ["STUDIOSOFT_GITHUB_TOKEN"]
+BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+ADMIN_ID = int(os.environ["TELEGRAM_ADMIN_ID"])
 REPO = os.environ.get("STUDIOSOFT_GITHUB_REPOSITORY", "Tiendassh/studiosoft-vps-agent")
 WORKSPACE = Path(os.environ.get("STUDIOSOFT_WORKSPACE", "/home/studiosoft/projects")).resolve()
 POLL_SECONDS = max(30, int(os.environ.get("STUDIOSOFT_POLL_SECONDS", "60")))
@@ -27,6 +29,16 @@ def api(method, path, payload=None):
     with urllib.request.urlopen(req, timeout=20) as response:
         raw = response.read(1_000_000)
         return json.loads(raw) if raw else None
+
+def notify_admin(message):
+    # Reports are private; GitHub issue comments contain only a completion marker.
+    endpoint = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
+    chunks = [message[i:i + 3800] for i in range(0, len(message), 3800)] or ["StudioSoft terminó una tarea."]
+    for chunk in chunks:
+        payload = json.dumps({"chat_id": ADMIN_ID, "text": chunk, "disable_web_page_preview": True}).encode()
+        req = urllib.request.Request(endpoint, data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as response:
+            response.read(4096)
 
 def repo_path(path):
     return "/repos/" + urllib.parse.quote(REPO, safe="/") + path
@@ -103,8 +115,9 @@ def process(issue):
         report = ("## StudioSoft: tarea no completada\n\nNo pude analizar esta solicitud: "
                   + type(exc).__name__ + ": " + str(exc)[:500]
                   + "\n\nNo se modificó ningún archivo.")
+    notify_admin("StudioSoft — tarea #" + str(number) + "\n\n" + report)
     api("POST", repo_path(f"/issues/{number}/comments"),
-        {"body": REPORT_MARKER + "\n\n" + report[:58000]})
+        {"body": REPORT_MARKER + "\n\nTarea procesada. El informe fue enviado de forma privada al administrador por Telegram."})
     log.info("Reported read-only task issue=%s", number)
 
 def main():
