@@ -9,13 +9,12 @@ TOKEN = os.environ["STUDIOSOFT_GITHUB_TOKEN"]
 REPO = os.environ.get("STUDIOSOFT_GITHUB_REPOSITORY", "Tiendassh/studiosoft-vps-agent")
 WORKSPACE = Path(os.environ.get("STUDIOSOFT_WORKSPACE", "/home/studiosoft/projects")).resolve()
 POLL_SECONDS = max(30, int(os.environ.get("STUDIOSOFT_POLL_SECONDS", "60")))
-QUEUE_LABEL = os.environ.get("STUDIOSOFT_QUEUE_LABEL", "studiosoft:queued")
-DONE_LABEL = os.environ.get("STUDIOSOFT_DONE_LABEL", "studiosoft:reported")
-BUSY_LABEL = os.environ.get("STUDIOSOFT_BUSY_LABEL", "studiosoft:processing")
 MAX_FILES, MAX_FILE_BYTES = 250, 48000
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".next", "dist", "build"}
 SKIP_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
 SAFE_SUMMARY_FILES = {"README.md", "package.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "composer.json", "Gemfile"}
+TASK_PREFIX = "[STUDIOSOFT:ANALYZE]"
+REPORT_MARKER = "<!-- studiosoft:read-only-report -->"
 log = logging.getLogger("studiosoft.worker")
 
 def api(method, path, payload=None):
@@ -94,9 +93,8 @@ def inventory(project_name):
 
 def process(issue):
     number = issue["number"]
-    labels = [x["name"] for x in issue.get("labels", [])]
-    if QUEUE_LABEL not in labels or BUSY_LABEL in labels or DONE_LABEL in labels: return
-    api("POST", repo_path(f"/issues/{number}/labels"), {"labels": [BUSY_LABEL]})
+    comments = api("GET", repo_path(f"/issues/{number}/comments?per_page=100"))
+    if any(REPORT_MARKER in (c.get("body") or "") for c in comments): return
     try:
         project = parse_project(issue.get("body") or "")
         report = inventory(project)
@@ -104,9 +102,8 @@ def process(issue):
         report = ("## StudioSoft: tarea no completada\n\nNo pude analizar esta solicitud: "
                   + type(exc).__name__ + ": " + str(exc)[:500]
                   + "\n\nNo se modificó ningún archivo.")
-    api("POST", repo_path(f"/issues/{number}/comments"), {"body": report[:60000]})
-    api("PUT", repo_path(f"/issues/{number}/labels"),
-        {"labels": [x for x in labels if x not in {QUEUE_LABEL, BUSY_LABEL}] + [DONE_LABEL]})
+    api("POST", repo_path(f"/issues/{number}/comments"),
+        {"body": REPORT_MARKER + "\n\n" + report[:58000]})
     log.info("Reported read-only task issue=%s", number)
 
 def main():
@@ -117,7 +114,8 @@ def main():
         try:
             issues = api("GET", repo_path("/issues?state=open&per_page=30"))
             for issue in issues:
-                if "pull_request" not in issue: process(issue)
+                if "pull_request" not in issue and (issue.get("title") or "").startswith(TASK_PREFIX):
+                    process(issue)
         except urllib.error.HTTPError as exc: log.error("GitHub API error: HTTP %s", exc.code)
         except Exception: log.exception("Worker cycle failed")
         time.sleep(POLL_SECONDS)
