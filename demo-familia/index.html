@@ -1,25 +1,62 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18"><title>Demo Familia | Un espacio para crear</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Demo Familia | Plataforma conectada</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26344b;--muted:#9aa9c1;--text:#f4f7ff;--a:#7c9cff;--b:#65e0c2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1d2b51 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--b)}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}
-.hero{padding:68px 0 56px;max-width:760px}.eyebrow{color:var(--b);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.055em;margin:18px 0}h1 em{font-style:normal;color:var(--a)}.lead{font-size:clamp(17px,2.3vw,20px);color:var(--muted);max-width:650px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:750;background:linear-gradient(120deg,var(--a),#9c8cff);color:#081020;cursor:pointer}.btn.secondary{background:#17243a;color:var(--text);border:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px 0 72px}.card{background:linear-gradient(145deg,#141f33,#0f1727);border:1px solid var(--line);border-radius:20px;padding:23px;min-height:190px}.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#202e4b;font-size:21px}.card h2{font-size:19px;margin:18px 0 7px}.card p{color:var(--muted);margin:0;font-size:14px}.section{border-top:1px solid var(--line);padding:35px 0 64px;display:flex;justify-content:space-between;gap:28px;align-items:center}.section h2{font-size:clamp(24px,4vw,36px);margin:0 0 8px}.section p{color:var(--muted);margin:0;max-width:600px}.status{color:var(--b);font-size:13px;white-space:nowrap}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:#73839d;font-size:13px}
-@media(max-width:720px){.hero{padding:42px 0}.grid{grid-template-columns:1fr;padding-bottom:45px}.card{min-height:unset}.section{display:block}.status{display:inline-block;margin-top:18px}.top{padding:18px 0}}
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#16233a;--line:#293a55;--muted:#a7b5ca;--text:#f4f7ff;--a:#8da8ff;--b:#69e2c4;--gold:#f4c878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#1c2c50 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:.06em}.brand span{color:var(--b)}.topright{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}
+.hero{padding:48px 0 26px;max-width:760px}.eyebrow{color:var(--b);font-size:11px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.045em;margin:12px 0}.hero p{font-size:17px;color:var(--muted);max-width:690px;margin:12px 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid transparent;border-radius:12px;padding:11px 15px;font-weight:750;background:linear-gradient(120deg,var(--a),#a79aff);color:#081020;cursor:pointer}.btn.secondary{background:#17243a;color:var(--text);border-color:var(--line)}.btn:focus-visible,.role:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:26px 0 14px}.sectionhead h2{font-size:21px;margin:0}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}.role{border:1px solid var(--line);background:linear-gradient(145deg,#142139,#0e1727);border-radius:16px;padding:16px 12px;text-align:left;color:var(--text);cursor:pointer;min-height:126px;transition:.15s}.role.active{border-color:var(--b);box-shadow:0 0 0 1px #69e2c455 inset;background:linear-gradient(145deg,#1b3042,#101c2c)}.role .ico{font-size:22px}.role strong{display:block;margin-top:8px;font-size:14px}.role small{color:var(--muted);font-size:11px}
+.panel{margin:16px 0 48px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#141f33,#0d1626);padding:22px}.paneltop{display:flex;justify-content:space-between;align-items:center;gap:12px}.panel h3{font-size:22px;margin:0}.tag{color:var(--b);font-size:11px;font-weight:800;letter-spacing:.1em}.paneldesc{color:var(--muted);margin:7px 0 18px;max-width:700px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{background:#0d1728;border:1px solid #253650;border-radius:14px;padding:15px}.tile b{display:block;font-size:14px;margin-bottom:4px}.tile span{font-size:12px;color:var(--muted)}.demoaction{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.result{color:var(--gold);font-size:13px;min-height:22px}.foot{border-top:1px solid var(--line);padding:18px 0 30px;color:#7f90aa;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:780px){.roles{grid-template-columns:repeat(2,1fr)}.role:last-child{grid-column:span 2}.tiles{grid-template-columns:1fr}.hero{padding:34px 0 18px}.panel{padding:17px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body><div class="wrap">
-<header class="top"><div class="brand">GUSTY<span>.</span>LAB</div><div class="pill">PROTOTIPO · DEMO FAMILIAR</div></header>
+<header class="top"><div class="brand">GUSTY<span>.</span>LAB</div><div class="topright"><span class="pill">DEMO INTERACTIVA</span><span class="pill">● ONLINE</span></div></header>
 <main>
-<section class="hero"><div class="eyebrow">Ideas · Tecnología · Futuro</div><h1>Las ideas cobran vida <em>cuando las hacemos.</em></h1><p class="lead">Este es un primer espacio de demostración: una muestra de cómo podemos transformar una idea en una experiencia digital, accesible desde cualquier celular o computadora.</p><div class="actions"><button class="btn" onclick="document.querySelector('#proyectos').scrollIntoView({behavior:'smooth'})">Explorar el demo ↓</button><button class="btn secondary" onclick="alert('¡Gracias por conocer el proyecto! Esta demo es el primer paso.')">Conocer el proyecto</button></div></section>
-<section id="proyectos" class="grid">
-<article class="card"><div class="icon">✦</div><h2>Ideas que se convierten</h2><p>Un punto de partida para presentar proyectos, propuestas y nuevas oportunidades.</p></article>
-<article class="card"><div class="icon">⌘</div><h2>Herramientas inteligentes</h2><p>Automatización e inteligencia artificial trabajando para simplificar tareas reales.</p></article>
-<article class="card"><div class="icon">◈</div><h2>Conectados desde cualquier lugar</h2><p>Una experiencia pensada para funcionar bien en el teléfono, la tablet y la computadora.</p></article>
+<section class="hero"><div class="eyebrow">Una idea · Cinco formas de participar</div><h1>Una plataforma para conectar <span style="color:var(--a)">personas y oportunidades.</span></h1><p>Explorá una primera muestra de la experiencia: cada perfil tiene herramientas pensadas para su actividad. Elegí un módulo y probá cómo se organiza.</p><div class="actions"><button class="btn" id="listen">▶ Escuchar presentación</button><button class="btn secondary" id="stop">Detener voz</button></div></section>
+<div class="sectionhead"><div><h2>Elegí un perfil</h2><p>La demo utiliza un único acceso de prueba y permite recorrer los cinco espacios.</p></div><span class="tag">RECORRIDO GUIADO</span></div>
+<section class="roles" aria-label="Perfiles de la plataforma">
+<button class="role active" data-role="revendedor"><span class="ico">✦</span><strong>Revendedor</strong><small>Ventas y catálogo</small></button>
+<button class="role" data-role="emprendedor"><span class="ico">🚀</span><strong>Emprendedor</strong><small>Tu negocio</small></button>
+<button class="role" data-role="comercio"><span class="ico">⌂</span><strong>Comercio</strong><small>Pedidos y clientes</small></button>
+<button class="role" data-role="delivery"><span class="ico">🛵</span><strong>Delivery</strong><small>Entregas y recorridos</small></button>
+<button class="role" data-role="admin"><span class="ico">⚙</span><strong>Administrador</strong><small>Control general</small></button>
 </section>
-<section class="section"><div><h2>Esto recién empieza.</h2><p>La plataforma está preparada para crecer: podemos sumar usuarios, contenido, formularios y almacenamiento cuando definamos qué necesita el proyecto.</p></div><div class="status">● DEMO ONLINE · VERSIÓN 0.1</div></section>
-</main><footer>Hecho con curiosidad y ganas de construir · GUSTY AI CONTROL</footer></div></body></html>
+<section class="panel" aria-live="polite">
+<div class="paneltop"><div><span class="tag">ESPACIO DE DEMOSTRACIÓN</span><h3 id="roleTitle">Panel de Revendedor</h3></div><span class="pill">Usuario de prueba</span></div>
+<p class="paneldesc" id="roleDesc">Un espacio simple para compartir productos, consultar novedades y seguir oportunidades de venta.</p>
+<div class="tiles" id="tiles">
+<div class="tile"><b>Catálogo</b><span>Productos y novedades en un solo lugar.</span></div>
+<div class="tile"><b>Mis consultas</b><span>Seguimiento de consultas recibidas.</span></div>
+<div class="tile"><b>Resumen</b><span>Una vista rápida de tu actividad.</span></div>
+</div>
+<div class="demoaction"><button class="btn" id="tryAction">Probar una acción</button><span class="result" id="result" role="status">Listo para explorar.</span></div>
+</section>
+</main>
+<footer class="foot"><span>Un prototipo para mostrar la idea y su recorrido.</span><span>GUSTY.LAB · Demo familiar v0.2</span></footer>
+</div>
+<script>
+const data={
+revendedor:{title:'Panel de Revendedor',desc:'Un espacio simple para compartir productos, consultar novedades y seguir oportunidades de venta.',tiles:[['Catálogo','Productos y novedades en un solo lugar.'],['Mis consultas','Seguimiento de consultas recibidas.'],['Resumen','Una vista rápida de tu actividad.']],action:'Se abrió una vista de ejemplo del catálogo.'},
+emprendedor:{title:'Panel de Emprendedor',desc:'Herramientas iniciales para presentar tu emprendimiento, organizar propuestas y dar seguimiento a tus objetivos.',tiles:[['Mi emprendimiento','Presentación y datos principales.'],['Oportunidades','Ideas, contactos y propuestas.'],['Actividad','Un resumen de tus avances.']],action:'Tu espacio de emprendimiento está listo para recorrer.'},
+comercio:{title:'Panel de Comercio',desc:'Una vista para organizar el comercio, consultar pedidos y mantener la información de clientes a mano.',tiles:[['Pedidos','Consulta de pedidos de ejemplo.'],['Productos','Catálogo y disponibilidad.'],['Clientes','Datos y consultas de clientes.']],action:'Se cargó el listado de pedidos de demostración.'},
+delivery:{title:'Panel de Delivery',desc:'Un espacio pensado para recibir entregas, revisar destinos y organizar el trabajo de reparto.',tiles:[['Entregas','Lista de entregas de prueba.'],['Recorrido','Vista conceptual de destinos.'],['Estado','Seguimiento de cada pedido.']],action:'Se preparó un recorrido de entrega de ejemplo.'},
+admin:{title:'Panel de Administrador',desc:'Una vista general para supervisar los módulos y comprender cómo se organiza la plataforma.',tiles:[['Usuarios','Accesos de demostración.'],['Módulos','Estado general de los espacios.'],['Actividad','Resumen de movimientos de prueba.']],action:'Se actualizó el resumen general de la demo.'}
+};
+let current='revendedor';
+const buttons=[...document.querySelectorAll('.role')];
+function selectRole(key){current=key;buttons.forEach(b=>b.classList.toggle('active',b.dataset.role===key));const d=data[key];document.querySelector('#roleTitle').textContent=d.title;document.querySelector('#roleDesc').textContent=d.desc;document.querySelector('#tiles').innerHTML=d.tiles.map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('');document.querySelector('#result').textContent='Perfil seleccionado: '+d.title.replace('Panel de ','')+'.';}
+buttons.forEach(b=>b.addEventListener('click',()=>selectRole(b.dataset.role)));
+document.querySelector('#tryAction').addEventListener('click',()=>{document.querySelector('#result').textContent=data[current].action;});
+function speak(text){if(!('speechSynthesis'in window)){document.querySelector('#result').textContent='La voz del navegador no está disponible en este dispositivo.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-AR';u.rate=.96;u.pitch=1;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>/^es-AR/i.test(x.lang))||voices.find(x=>/^es/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u);}
+document.querySelector('#listen').addEventListener('click',()=>speak('Bienvenidos a Gusty Lab. Esta es una demostración interactiva de una plataforma que conecta personas y oportunidades. Pueden recorrer cinco espacios: revendedor, emprendedor, comercio, delivery y administrador. Elijan un perfil para conocer sus herramientas y probar una acción de ejemplo. Esta versión muestra el recorrido visual y todavía no procesa operaciones reales.'));
+document.querySelector('#stop').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();document.querySelector('#result').textContent='Voz detenida.';});
+</script>
+</body></html>
