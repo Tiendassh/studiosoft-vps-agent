@@ -2,61 +2,135 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>Demo Familia | Plataforma conectada</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>Delivery Plus | Demo familiar</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#16233a;--line:#293a55;--muted:#a7b5ca;--text:#f4f7ff;--a:#8da8ff;--b:#69e2c4;--gold:#f4c878}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#1c2c50 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-button{font:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:.06em}.brand span{color:var(--b)}.topright{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}
-.hero{padding:48px 0 26px;max-width:760px}.eyebrow{color:var(--b);font-size:11px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.045em;margin:12px 0}.hero p{font-size:17px;color:var(--muted);max-width:690px;margin:12px 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid transparent;border-radius:12px;padding:11px 15px;font-weight:750;background:linear-gradient(120deg,var(--a),#a79aff);color:#081020;cursor:pointer}.btn.secondary{background:#17243a;color:var(--text);border-color:var(--line)}.btn:focus-visible,.role:focus-visible{outline:2px solid var(--b);outline-offset:3px}
-.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:26px 0 14px}.sectionhead h2{font-size:21px;margin:0}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}.role{border:1px solid var(--line);background:linear-gradient(145deg,#142139,#0e1727);border-radius:16px;padding:16px 12px;text-align:left;color:var(--text);cursor:pointer;min-height:126px;transition:.15s}.role.active{border-color:var(--b);box-shadow:0 0 0 1px #69e2c455 inset;background:linear-gradient(145deg,#1b3042,#101c2c)}.role .ico{font-size:22px}.role strong{display:block;margin-top:8px;font-size:14px}.role small{color:var(--muted);font-size:11px}
-.panel{margin:16px 0 48px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#141f33,#0d1626);padding:22px}.paneltop{display:flex;justify-content:space-between;align-items:center;gap:12px}.panel h3{font-size:22px;margin:0}.tag{color:var(--b);font-size:11px;font-weight:800;letter-spacing:.1em}.paneldesc{color:var(--muted);margin:7px 0 18px;max-width:700px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{background:#0d1728;border:1px solid #253650;border-radius:14px;padding:15px}.tile b{display:block;font-size:14px;margin-bottom:4px}.tile span{font-size:12px;color:var(--muted)}.demoaction{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.result{color:var(--gold);font-size:13px;min-height:22px}.foot{border-top:1px solid var(--line);padding:18px 0 30px;color:#7f90aa;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:780px){.roles{grid-template-columns:repeat(2,1fr)}.role:last-child{grid-column:span 2}.tiles{grid-template-columns:1fr}.hero{padding:34px 0 18px}.panel{padding:17px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#0a0a0a;--surface:#121212;--surface2:#1a1a1a;--line:#292929;--text:#fff;--muted:#a0a0a0;--blue:#2666ff;--green:#00e0a3;--yellow:#ffc31a;--red:#ff4d4f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.app{min-height:100vh;padding-bottom:82px}.top{height:68px;position:sticky;top:0;z-index:20;background:#101010ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px}.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:900;letter-spacing:-.06em}.brand b{color:var(--blue)}.menu{width:40px;height:40px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;color:white;font-size:20px}.right{display:flex;align-items:center;gap:10px}.role-pill,.live{border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.live{color:var(--green)}.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px}
+main{width:min(1180px,100% - 28px);margin:0 auto;padding:22px 0 36px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 20px}.eyebrow{font-size:10px;color:var(--blue);font-weight:900;letter-spacing:.2em;text-transform:uppercase}.welcome h1{font-size:clamp(27px,5vw,43px);line-height:1.04;letter-spacing:-.055em;margin:7px 0}.welcome p{color:var(--muted);margin:0;font-size:13px}.demo-tag{white-space:nowrap;border:1px solid #2666ff66;background:#2666ff18;color:#8eaeff;padding:8px 11px;border-radius:10px;font-size:10px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat,.card{background:linear-gradient(145deg,#171717,#101010);border:1px solid var(--line);border-radius:18px}.stat{padding:14px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:.08em}.stat strong{display:block;font-size:23px;letter-spacing:-.04em;margin-top:5px}.stat em{font-style:normal;color:var(--green);font-size:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:14px;align-items:start}.card{padding:17px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.cardhead h2{font-size:15px;margin:0;font-weight:850}.sub{font-size:10px;color:var(--muted)}.map{height:350px;position:relative;overflow:hidden;border-radius:14px;background:#171b20;border:1px solid #30343b}.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) invert(.88) hue-rotate(180deg) brightness(.82) contrast(1.12);opacity:.88}.map:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#07101a33,#0a0a0a10)}.maplabel{position:absolute;z-index:2;top:12px;left:12px;background:#090d14dd;border:1px solid #ffffff24;border-radius:11px;padding:9px 11px;backdrop-filter:blur(10px)}.maplabel b{display:block;font-size:10px;letter-spacing:.08em}.maplabel span{color:var(--green);font-size:9px}.pin{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:800;text-shadow:0 2px 5px #000}.pin i{font-style:normal;width:35px;height:35px;display:grid;place-items:center;border:2px solid white;border-radius:12px;background:var(--blue);box-shadow:0 4px 18px #0009;font-size:17px}.pin.store i{background:var(--yellow);color:#111}.pin.home i{background:var(--green);color:#06140f}.pin.store{top:27%;left:22%}.pin.rider{top:49%;left:51%;transform:translate(-50%,-50%)}.pin.home{right:19%;bottom:22%}.route{position:absolute;z-index:2;left:30%;top:39%;width:38%;height:2px;background:var(--blue);transform:rotate(29deg);box-shadow:0 0 10px var(--blue)}.mapfoot{position:absolute;z-index:4;bottom:11px;left:11px;right:11px;display:flex;justify-content:space-between;gap:8px}.mapchip{background:#090d14e8;border:1px solid #ffffff20;border-radius:10px;padding:8px 10px;font-size:10px}.mapchip b{color:var(--green)}
+.side{display:flex;flex-direction:column;gap:14px}.weather{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#132b50,#101827);border:1px solid #274777;border-radius:16px;padding:15px}.weather strong{font-size:27px}.weather span{display:block;color:#b7c8e5;font-size:10px}.weather .sun{font-size:30px}.order{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.order:last-child{border-bottom:0}.orderico{width:38px;height:38px;border-radius:12px;background:#2666ff22;display:grid;place-items:center;font-size:18px}.orderinfo{flex:1;min-width:0}.orderinfo b{display:block;font-size:12px}.orderinfo small{color:var(--muted);font-size:10px}.price{font-weight:900;font-size:12px}.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:white;font-weight:850;font-size:11px}.btn.secondary{background:#202020;border:1px solid var(--line);color:white}.btn.green{background:var(--green);color:#04120d}.btn.full{width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.section{margin-top:14px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#101010;border:1px solid var(--line);border-radius:14px;padding:14px}.tile .ico{font-size:19px}.tile b{display:block;font-size:12px;margin:6px 0 3px}.tile span{color:var(--muted);font-size:10px}
+.bottom{position:fixed;z-index:25;bottom:0;left:0;right:0;height:70px;padding:7px 10px max(7px,env(safe-area-inset-bottom));background:#101010f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around}.nav{border:0;background:none;color:#777;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:55px;font-size:9px;font-weight:750}.nav b{font-size:19px;font-weight:400}.nav.active{color:white}.nav.active b{color:var(--blue)}
+.drawerback{position:fixed;inset:0;z-index:40;background:#0009;display:none}.drawerback.open{display:block}.drawer{position:absolute;top:0;bottom:0;left:0;width:min(330px,86vw);background:#111;border-right:1px solid var(--line);padding:20px;box-shadow:20px 0 60px #0008}.drawerhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.drawer h3{font-size:17px;margin:0}.close{border:1px solid var(--line);background:#222;color:white;border-radius:10px;width:36px;height:36px}.roleopt{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid transparent;background:transparent;color:#ccc;border-radius:13px;text-align:left;margin:5px 0}.roleopt.active{background:#2666ff20;border-color:#2666ff66;color:white}.roleopt span{font-size:19px;width:24px}.roleopt small{display:block;color:var(--muted);font-size:10px}
+.toast{position:fixed;z-index:60;bottom:86px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#17241f;border:1px solid #00e0a355;color:#d8fff2;padding:12px 16px;border-radius:13px;font-size:12px;box-shadow:0 10px 30px #0008;transition:.2s;max-width:calc(100% - 30px)}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:50;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{width:min(430px,100%);background:#151515;border:1px solid var(--line);border-radius:20px;padding:20px}.modalbox h3{margin:0 0 5px}.modalbox p{color:var(--muted);font-size:12px}.field{display:block;width:100%;margin:10px 0;padding:12px;background:#090909;border:1px solid var(--line);border-radius:10px;color:white}.foot{text-align:center;color:#666;font-size:10px;padding:22px 0}
+@media(max-width:760px){main{width:calc(100% - 22px);padding-top:16px}.welcome{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.map{height:300px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:19px}.tiles{grid-template-columns:1fr}.card{padding:13px}.side{display:grid;grid-template-columns:1fr}.right .role-pill{display:none}}
+@media(min-width:761px){.bottom{left:50%;right:auto;transform:translateX(-50%);width:min(560px,90vw);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}.app{padding-bottom:95px}}
 </style>
 </head>
-<body><div class="wrap">
-<header class="top"><div class="brand">GUSTY<span>.</span>LAB</div><div class="topright"><span class="pill">DEMO INTERACTIVA</span><span class="pill">● ONLINE</span></div></header>
+<body>
+<div class="app">
+<header class="top">
+  <div class="right"><button class="menu" id="openMenu" aria-label="Abrir menú">☰</button><div class="brand">Delivery<b>Plus</b></div></div>
+  <div class="right"><span class="role-pill" id="roleBadge">Repartidor</span><span class="live"><i></i>DEMO</span></div>
+</header>
 <main>
-<section class="hero"><div class="eyebrow">Una idea · Cinco formas de participar</div><h1>Una plataforma para conectar <span style="color:var(--a)">personas y oportunidades.</span></h1><p>Explorá una primera muestra de la experiencia: cada perfil tiene herramientas pensadas para su actividad. Elegí un módulo y probá cómo se organiza.</p><div class="actions"><button class="btn" id="listen">▶ Escuchar presentación</button><button class="btn secondary" id="stop">Detener voz</button></div></section>
-<div class="sectionhead"><div><h2>Elegí un perfil</h2><p>La demo utiliza un único acceso de prueba y permite recorrer los cinco espacios.</p></div><span class="tag">RECORRIDO GUIADO</span></div>
-<section class="roles" aria-label="Perfiles de la plataforma">
-<button class="role active" data-role="revendedor"><span class="ico">✦</span><strong>Revendedor</strong><small>Ventas y catálogo</small></button>
-<button class="role" data-role="emprendedor"><span class="ico">🚀</span><strong>Emprendedor</strong><small>Tu negocio</small></button>
-<button class="role" data-role="comercio"><span class="ico">⌂</span><strong>Comercio</strong><small>Pedidos y clientes</small></button>
-<button class="role" data-role="delivery"><span class="ico">🛵</span><strong>Delivery</strong><small>Entregas y recorridos</small></button>
-<button class="role" data-role="admin"><span class="ico">⚙</span><strong>Administrador</strong><small>Control general</small></button>
-</section>
-<section class="panel" aria-live="polite">
-<div class="paneltop"><div><span class="tag">ESPACIO DE DEMOSTRACIÓN</span><h3 id="roleTitle">Panel de Revendedor</h3></div><span class="pill">Usuario de prueba</span></div>
-<p class="paneldesc" id="roleDesc">Un espacio simple para compartir productos, consultar novedades y seguir oportunidades de venta.</p>
-<div class="tiles" id="tiles">
-<div class="tile"><b>Catálogo</b><span>Productos y novedades en un solo lugar.</span></div>
-<div class="tile"><b>Mis consultas</b><span>Seguimiento de consultas recibidas.</span></div>
-<div class="tile"><b>Resumen</b><span>Una vista rápida de tu actividad.</span></div>
-</div>
-<div class="demoaction"><button class="btn" id="tryAction">Probar una acción</button><span class="result" id="result" role="status">Listo para explorar.</span></div>
-</section>
+  <section class="welcome"><div><div class="eyebrow">Logística inteligente · Posadas</div><h1 id="headline">Tu jornada, <span style="color:var(--blue)">en movimiento.</span></h1><p id="intro">Controlá tus entregas, recorridos y ganancias desde un solo lugar.</p></div><span class="demo-tag">ENTORNO DE PRUEBA</span></section>
+  <section class="stats" id="stats">
+    <div class="stat"><small>Entregas activas</small><strong id="statOne">03</strong><em>● Red operativa</em></div>
+    <div class="stat"><small>Ganancia estimada</small><strong id="statTwo">$18.450</strong><em>+12% esta semana</em></div>
+    <div class="stat"><small>Calificación</small><strong id="statThree">4.9 ★</strong><em>Excelente servicio</em></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <div class="cardhead"><div><h2 id="mapTitle">Mapa de operaciones</h2><span class="sub">Seguimiento de ejemplo · Posadas, Misiones</span></div><span class="live">● ACTIVO</span></div>
+      <div class="map">
+        <iframe title="Mapa de Posadas" loading="lazy" src="https://maps.google.com/maps?q=Posadas%20Misiones%20Argentina&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+        <div class="maplabel"><b>DELIVERY PLUS · LIVE MAP</b><span>● Seguimiento simulado</span></div>
+        <div class="route"></div>
+        <div class="pin store"><i>▣</i><span>RETIRO</span></div>
+        <div class="pin rider"><i>➤</i><span>REPARTIDOR</span></div>
+        <div class="pin home"><i>⌂</i><span>DESTINO</span></div>
+        <div class="mapfoot"><span class="mapchip">ETA estimado <b>12 min</b></span><span class="mapchip">Ruta <b>2,4 km</b></span></div>
+      </div>
+      <div class="actions"><button class="btn secondary" id="centerMap">◎ Centrar mapa</button><button class="btn secondary" id="toggleRoute">⌁ Mostrar recorrido</button></div>
+    </section>
+    <aside class="side">
+      <div class="weather"><div><span>CLIMA EN POSADAS</span><strong>24°</strong><span>Parcialmente nublado · Demo visual</span></div><div class="sun">⛅</div></div>
+      <section class="card"><div class="cardhead"><div><h2 id="activityTitle">Entregas asignadas</h2><span class="sub">Actividad de demostración</span></div><span class="sub">HOY</span></div>
+        <div id="orders">
+          <div class="order"><div class="orderico">📦</div><div class="orderinfo"><b>Pedido #DP-1042</b><small>Ferretería Central · Centro</small></div><span class="price">$3.200</span></div>
+          <div class="order"><div class="orderico">🍔</div><div class="orderinfo"><b>Pedido #DP-1045</b><small>La Trattoria · Villa Sarita</small></div><span class="price">$2.850</span></div>
+          <div class="order"><div class="orderico">🛍️</div><div class="orderinfo"><b>Pedido #DP-1048</b><small>Comercio local · Costanera</small></div><span class="price">$4.100</span></div>
+        </div>
+        <div class="actions"><button class="btn full" id="primaryAction">Aceptar entrega de prueba</button></div>
+      </section>
+    </aside>
+  </div>
+  <section class="card section"><div class="cardhead"><div><h2 id="toolsTitle">Herramientas del repartidor</h2><span class="sub" id="toolsSub">Probá las funciones principales de la aplicación.</span></div><span class="sub">MÓDULOS</span></div>
+    <div class="tiles" id="tools">
+      <div class="tile"><div class="ico">🛵</div><b>Disponibilidad</b><span>Activá o pausá tu jornada de reparto.</span></div>
+      <div class="tile"><div class="ico">🧭</div><b>Mi recorrido</b><span>Consultá el trayecto y el destino asignado.</span></div>
+      <div class="tile"><div class="ico">💳</div><b>Billetera</b><span>Revisá tus ganancias de demostración.</span></div>
+    </div>
+  </section>
+  <div class="foot">Delivery Plus · Demo familiar interactiva · Los pedidos, importes y estados son datos de prueba.</div>
 </main>
-<footer class="foot"><span>Un prototipo para mostrar la idea y su recorrido.</span><span>GUSTY.LAB · Demo familiar v0.2</span></footer>
+<nav class="bottom" aria-label="Navegación principal">
+  <button class="nav active" data-view="inicio"><b>⌂</b>Inicio</button>
+  <button class="nav" data-view="actividad"><b>▤</b>Actividad</button>
+  <button class="nav" data-view="mapa"><b>⌖</b>Mapa</button>
+  <button class="nav" data-view="billetera"><b>▣</b>Billetera</button>
+  <button class="nav" data-view="perfil"><b>◉</b>Perfil</button>
+</nav>
 </div>
+<div class="drawerback" id="drawer"><aside class="drawer"><div class="drawerhead"><h3>Cambiar espacio</h3><button class="close" id="closeMenu">✕</button></div>
+  <button class="roleopt active" data-role="REPARTIDOR"><span>🛵</span><div>Repartidor<small>Entregas, rutas y ganancias</small></div></button>
+  <button class="roleopt" data-role="COMERCIO"><span>🏪</span><div>Comercio<small>Pedidos, clientes y repartidores</small></div></button>
+  <button class="roleopt" data-role="EMPRENDEDOR"><span>📦</span><div>Emprendedor<small>Envíos para tu negocio</small></div></button>
+  <button class="roleopt" data-role="ADMINISTRADOR"><span>🛡️</span><div>Administrador<small>Control de la operación</small></div></button>
+  <button class="roleopt" data-role="IA_ASISTENTE"><span>✦</span><div>Asistente IA<small>Ayuda y consultas</small></div></button>
+  <p class="sub" style="margin-top:24px">Podés cambiar de perfil todas las veces que quieras. No se necesita crear una cuenta.</p>
+</aside></div>
+<div class="modal" id="modal"><div class="modalbox"><h3 id="modalTitle">Nueva acción de prueba</h3><p id="modalDesc">Completá los datos para simular una operación.</p><form id="demoForm"><div id="modalFields"></div><div class="actions"><button type="button" class="btn secondary" id="cancelModal">Cancelar</button><button type="submit" class="btn green">Confirmar prueba</button></div></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const data={
-revendedor:{title:'Panel de Revendedor',desc:'Un espacio simple para compartir productos, consultar novedades y seguir oportunidades de venta.',tiles:[['Catálogo','Productos y novedades en un solo lugar.'],['Mis consultas','Seguimiento de consultas recibidas.'],['Resumen','Una vista rápida de tu actividad.']],action:'Se abrió una vista de ejemplo del catálogo.'},
-emprendedor:{title:'Panel de Emprendedor',desc:'Herramientas iniciales para presentar tu emprendimiento, organizar propuestas y dar seguimiento a tus objetivos.',tiles:[['Mi emprendimiento','Presentación y datos principales.'],['Oportunidades','Ideas, contactos y propuestas.'],['Actividad','Un resumen de tus avances.']],action:'Tu espacio de emprendimiento está listo para recorrer.'},
-comercio:{title:'Panel de Comercio',desc:'Una vista para organizar el comercio, consultar pedidos y mantener la información de clientes a mano.',tiles:[['Pedidos','Consulta de pedidos de ejemplo.'],['Productos','Catálogo y disponibilidad.'],['Clientes','Datos y consultas de clientes.']],action:'Se cargó el listado de pedidos de demostración.'},
-delivery:{title:'Panel de Delivery',desc:'Un espacio pensado para recibir entregas, revisar destinos y organizar el trabajo de reparto.',tiles:[['Entregas','Lista de entregas de prueba.'],['Recorrido','Vista conceptual de destinos.'],['Estado','Seguimiento de cada pedido.']],action:'Se preparó un recorrido de entrega de ejemplo.'},
-admin:{title:'Panel de Administrador',desc:'Una vista general para supervisar los módulos y comprender cómo se organiza la plataforma.',tiles:[['Usuarios','Accesos de demostración.'],['Módulos','Estado general de los espacios.'],['Actividad','Resumen de movimientos de prueba.']],action:'Se actualizó el resumen general de la demo.'}
+const state={role:'REPARTIDOR',onDuty:true,accepted:0,route:true,view:'inicio',orders:3,balance:18450};
+const roleData={
+REPARTIDOR:{label:'Repartidor',headline:'Tu jornada, <span style="color:var(--blue)">en movimiento.</span>',intro:'Controlá tus entregas, recorridos y ganancias desde un solo lugar.',map:'Mapa de operaciones',activity:'Entregas asignadas',tools:'Herramientas del repartidor',sub:'Probá las funciones principales de la aplicación.',stats:['03','$18.450','4.9 ★'],button:'Aceptar entrega de prueba',items:[['🛵','Disponibilidad','Activá o pausá tu jornada de reparto.'],['🧭','Mi recorrido','Consultá el trayecto y el destino asignado.'],['💳','Billetera','Revisá tus ganancias de demostración.']]},
+COMERCIO:{label:'Comercio',headline:'Tu negocio, <span style="color:var(--blue)">siempre conectado.</span>',intro:'Creá pedidos, seguí repartidores y organizá las entregas de tu comercio.',map:'Mapa de repartidores',activity:'Pedidos del comercio',tools:'Herramientas del comercio',sub:'Gestioná pedidos y disponibilidad desde tu panel.',stats:['08','$42.600','96%'],button:'Crear pedido de prueba',items:[['🧾','Nuevo pedido','Cargá un pedido y asignale un destino.'],['🛵','Repartidores','Consultá quién está disponible en tu zona.'],['📊','Rendimiento','Revisá el movimiento de tu comercio.']]},
+EMPRENDEDOR:{label:'Emprendedor',headline:'Tus ventas, <span style="color:var(--blue)">llegan más lejos.</span>',intro:'Despachá productos y seguí cada envío de tu emprendimiento.',map:'Mapa de envíos',activity:'Envíos recientes',tools:'Herramientas del emprendedor',sub:'Probá cómo se prepara y sigue un envío.',stats:['05','$12.300','100%'],button:'Crear envío de prueba',items:[['📦','Nuevo envío','Prepará un despacho para un cliente.'],['🧭','Seguimiento','Mirá el estado y el recorrido del paquete.'],['💰','Costos','Consultá importes estimados de ejemplo.']]},
+ADMINISTRADOR:{label:'Administrador',headline:'Toda la red, <span style="color:var(--blue)">bajo control.</span>',intro:'Supervisá pedidos, repartidores y actividad de la plataforma.',map:'Centro de operaciones',activity:'Actividad de la red',tools:'Control administrativo',sub:'Recorré indicadores y probá cambios de estado.',stats:['128','4 regiones','99,2%'],button:'Simular actualización',items:[['🗺️','Regiones','Consultá la operación por zona.'],['👥','Usuarios','Revisá perfiles de ejemplo.'],['⚙️','Parámetros','Probá ajustes sin afectar datos reales.']]},
+IA_ASISTENTE:{label:'Asistente IA',headline:'Tu asistente, <span style="color:var(--blue)">en cada decisión.</span>',intro:'Consultá información y explorá cómo la IA puede ayudar a la operación.',map:'Contexto operativo',activity:'Consultas de ejemplo',tools:'Asistente inteligente',sub:'Probá una consulta de muestra o escuchá la presentación.',stats:['24/7','5 módulos','IA'],button:'Hacer consulta de prueba',items:[['✦','Asistencia','Consultá sobre pedidos y recorridos.'],['📈','Recomendaciones','Explorá sugerencias operativas.'],['🎙️','Voz','Escuchá una presentación de la demo.']]}
 };
-let current='revendedor';
-const buttons=[...document.querySelectorAll('.role')];
-function selectRole(key){current=key;buttons.forEach(b=>b.classList.toggle('active',b.dataset.role===key));const d=data[key];document.querySelector('#roleTitle').textContent=d.title;document.querySelector('#roleDesc').textContent=d.desc;document.querySelector('#tiles').innerHTML=d.tiles.map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('');document.querySelector('#result').textContent='Perfil seleccionado: '+d.title.replace('Panel de ','')+'.';}
-buttons.forEach(b=>b.addEventListener('click',()=>selectRole(b.dataset.role)));
-document.querySelector('#tryAction').addEventListener('click',()=>{document.querySelector('#result').textContent=data[current].action;});
-function speak(text){if(!('speechSynthesis'in window)){document.querySelector('#result').textContent='La voz del navegador no está disponible en este dispositivo.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-AR';u.rate=.96;u.pitch=1;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>/^es-AR/i.test(x.lang))||voices.find(x=>/^es/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u);}
-document.querySelector('#listen').addEventListener('click',()=>speak('Bienvenidos a Gusty Lab. Esta es una demostración interactiva de una plataforma que conecta personas y oportunidades. Pueden recorrer cinco espacios: revendedor, emprendedor, comercio, delivery y administrador. Elijan un perfil para conocer sus herramientas y probar una acción de ejemplo. Esta versión muestra el recorrido visual y todavía no procesa operaciones reales.'));
-document.querySelector('#stop').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();document.querySelector('#result').textContent='Voz detenida.';});
+const $=s=>document.querySelector(s);
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function render(){
+ const d=roleData[state.role];$('#roleBadge').textContent=d.label;$('#headline').innerHTML=d.headline;$('#intro').textContent=d.intro;$('#mapTitle').textContent=d.map;$('#activityTitle').textContent=d.activity;$('#toolsTitle').textContent=d.tools;$('#toolsSub').textContent=d.sub;$('#statOne').textContent=d.stats[0];$('#statTwo').textContent=d.stats[1];$('#statThree').textContent=d.stats[2];$('#primaryAction').textContent=d.button;
+ $('#tools').innerHTML=d.items.map(x=>'<div class="tile"><div class="ico">'+x[0]+'</div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>').join('');
+ document.querySelectorAll('.roleopt').forEach(b=>b.classList.toggle('active',b.dataset.role===state.role));
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+ const orders={
+ REPARTIDOR:[['📦','Pedido #DP-1042','Ferretería Central · Centro','$3.200'],['🍔','Pedido #DP-1045','La Trattoria · Villa Sarita','$2.850'],['🛍️','Pedido #DP-1048','Comercio local · Costanera','$4.100']],
+ COMERCIO:[['🧾','Pedido #DP-2051','Cliente: Martina · Pendiente','$8.500'],['🧾','Pedido #DP-2052','Cliente: Pablo · En preparación','$5.200'],['🛵','Repartidor disponible','Zona Centro · A 4 min','Online']],
+ EMPRENDEDOR:[['📦','Envío #ENV-3001','Cliente: Martina · En camino','$3.100'],['📦','Envío #ENV-3002','Cliente: Pablo · Preparando','$4.200'],['📦','Envío #ENV-3003','Cliente: Sofía · Entregado','$6.500']],
+ ADMINISTRADOR:[['🟢','Red de repartidores','42 conectados · Misiones','ONLINE'],['📦','Pedidos activos','128 en seguimiento','RED'],['⚠️','Incidencia de prueba','Zona Centro · Prioridad baja','1']],
+ IA_ASISTENTE:[['✦','Consulta sugerida','¿Cómo está la operación hoy?','IA'],['✦','Recomendación','Revisar demanda en zona Centro','IA'],['✦','Ayuda rápida','Cómo crear un pedido de prueba','IA']]
+ };
+ $('#orders').innerHTML=orders[state.role].map(x=>'<div class="order"><div class="orderico">'+x[0]+'</div><div class="orderinfo"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><span class="price">'+x[3]+'</span></div>').join('');
+}
+function openModal(title,desc,fields){$('#modalTitle').textContent=title;$('#modalDesc').textContent=desc;$('#modalFields').innerHTML=fields;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+function action(){
+ if(state.role==='REPARTIDOR'){state.accepted++;state.orders=Math.max(0,state.orders-1);state.balance+=3200;toast('¡Entrega aceptada! Se agregó a tu recorrido de prueba.');}
+ else if(state.role==='COMERCIO')openModal('Crear pedido de prueba','Este pedido solo se guardará en la sesión de demostración.','<input class="field" name="cliente" placeholder="Nombre del cliente" required><input class="field" name="direccion" placeholder="Dirección de entrega" required><input class="field" name="detalle" placeholder="Detalle del pedido" required>');
+ else if(state.role==='EMPRENDEDOR')openModal('Crear envío de prueba','Simulá un despacho sin generar una entrega real.','<input class="field" name="cliente" placeholder="Nombre del destinatario" required><input class="field" name="direccion" placeholder="Destino del envío" required><select class="field" name="tamano"><option>Paquete chico</option><option>Paquete mediano</option><option>Paquete grande</option></select>');
+ else if(state.role==='ADMINISTRADOR')toast('Panel actualizado: indicadores de ejemplo sincronizados.');
+ else openModal('Consultar al asistente','Probá una consulta local de demostración.','<input class="field" name="consulta" placeholder="Escribí tu consulta" required>');
+ render();
+}
+document.querySelectorAll('.roleopt').forEach(b=>b.addEventListener('click',()=>{state.role=b.dataset.role;state.view='inicio';$('#drawer').classList.remove('open');render();toast('Cambiaste al espacio: '+roleData[state.role].label)}));
+$('#openMenu').onclick=()=>$('#drawer').classList.add('open');$('#closeMenu').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('open')});
+$('#primaryAction').onclick=action;
+$('#cancelModal').onclick=closeModal;
+$('#demoForm').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);let msg='Acción de prueba completada.';if(state.role==='COMERCIO')msg='Pedido de prueba creado para '+fd.get('cliente')+'.';if(state.role==='EMPRENDEDOR')msg='Envío de prueba preparado para '+fd.get('cliente')+'.';if(state.role==='IA_ASISTENTE')msg='Consulta registrada en el asistente de demostración.';closeModal();e.target.reset();toast(msg)});
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;const msgs={inicio:'Volviste al resumen principal.',actividad:'Estás viendo la actividad de ejemplo.',mapa:'El mapa muestra una ruta simulada.',billetera:'La billetera contiene importes ficticios.',perfil:'Perfil de usuario de demostración.'};toast(msgs[v]);if(v==='billetera')openModal('Billetera de prueba','Saldo ilustrativo. No hay movimientos de dinero reales.','<p class="field">Saldo disponible: $'+state.balance.toLocaleString('es-AR')+'</p>');if(v==='perfil')openModal('Perfil de demostración','Sesión local sin registro.','<p class="field">Usuario: Invitado Demo<br>Rol: '+roleData[state.role].label+'</p>')}));
+$('#centerMap').onclick=()=>toast('Mapa centrado en Posadas.');$('#toggleRoute').onclick=()=>{state.route=!state.route;$('.route').style.display=state.route?'block':'none';toast(state.route?'Recorrido visible.':'Recorrido oculto.')};
+render();
 </script>
-</body></html>
+</body>
+</html>
