@@ -20,9 +20,71 @@ main{width:min(1180px,calc(100% - 28px));margin:0 auto;padding:22px 0 36px}.welc
 .modal{position:fixed;inset:0;z-index:50;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{width:min(430px,100%);background:#151515;border:1px solid var(--line);border-radius:20px;padding:20px}.modalbox h3{margin:0 0 5px}.modalbox p{color:var(--muted);font-size:12px}.field{display:block;width:100%;margin:10px 0;padding:12px;background:#090909;border:1px solid var(--line);border-radius:10px;color:white}.foot{text-align:center;color:#666;font-size:10px;padding:22px 0}
 @media(max-width:760px){main{width:calc(100% - 22px);padding-top:16px}.welcome{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.map{height:300px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:19px}.tiles{grid-template-columns:1fr}.card{padding:13px}.side{display:grid;grid-template-columns:1fr}.right .role-pill{display:none}}
 @media(min-width:761px){.bottom{left:50%;right:auto;transform:translateX(-50%);width:min(560px,90vw);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}.app{padding-bottom:95px}}
+
+/* Delivery Plus Uber visual adaptation — demo branch */
+:root{--bg:#0b0d14;--surface:#111722;--surface2:#182131;--line:#263247;--blue:#2563eb;--green:#16d6a2;--muted:#9aa8bc}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% -10%,#17356a55,transparent 38%),var(--bg)}
+.top{background:#0b0d14eF;border-color:#263247;padding-inline:clamp(14px,3vw,28px)}
+.brand{font-size:21px;letter-spacing:-.07em}.brand b{color:#3b82f6}
+.menu{background:#121c2b;border-color:#2a3a54}
+.card,.stat{background:linear-gradient(145deg,#151e2c,#101722);border-color:#263247;box-shadow:0 12px 35px #0002}
+.card{border-radius:20px}.stat{border-radius:17px}
+.map{border-color:#31415b;background:#101827}
+.map iframe{filter:grayscale(1) invert(.9) hue-rotate(180deg) brightness(.72) contrast(1.18)}
+.btn{min-height:46px;border-radius:13px;font-size:12px}.btn.secondary{background:#172235;border-color:#2c3e5b}
+.tile{background:#131d2b;border-color:#293b56;border-radius:16px;min-height:112px}
+.bottom{background:#0d1420f5;border-color:#26364f}
+.nav{min-width:58px;min-height:50px;font-size:10px}.nav b{font-size:21px}
+.role-pill{background:#172235;color:#c8d6ea;border-color:#2c3e5b}
+.demo-tag{background:#18356b55;border-color:#3268d6;color:#a9c5ff}
+.welcome h1{letter-spacing:-.06em}
+@media(max-width:760px){main{width:calc(100% - 20px)}.card{padding:14px}.map{height:310px}.stat{background:linear-gradient(145deg,#172337,#101722)}.bottom{height:74px;padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+/* Welcome / access screen */
+.login-screen{position:fixed;inset:0;z-index:100;background:#080d17;display:grid;grid-template-columns:1fr 1fr;overflow-y:auto}
+.login-art{position:relative;min-height:100%;overflow:hidden;background:#0b1423}
+.login-art:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0d14 0%,#0b0d1455 42%,#0b0d1466 100%),linear-gradient(0deg,#080d17 0%,transparent 55%);z-index:1}
+.login-art img{width:100%;height:100%;min-height:100vh;object-fit:cover;object-position:center 36%;opacity:.92}
+.login-art-copy{position:absolute;z-index:2;left:clamp(22px,5vw,70px);right:28px;bottom:clamp(32px,7vh,72px)}
+.login-art-copy .eyebrow{color:#75a7ff}.login-art-copy h2{font-size:clamp(30px,4vw,56px);line-height:.98;letter-spacing:-.06em;margin:12px 0}.login-art-copy p{color:#c4d0e1;max-width:420px}
+.login-panel{display:flex;align-items:center;justify-content:center;padding:clamp(22px,5vw,68px);background:radial-gradient(ellipse at 50% 0%,#18356b44,transparent 48%),#0b0f18}
+.login-content{width:min(100%,420px)}
+.login-logo{font-size:clamp(35px,4vw,49px);font-weight:950;letter-spacing:-.075em;line-height:1;margin-bottom:10px}
+.login-logo span{color:#3b82f6}
+.login-sub{color:#9eacc0;font-size:12px;letter-spacing:.17em;text-transform:uppercase;font-weight:800;margin-bottom:34px}
+.login-title{font-size:24px;font-weight:850;letter-spacing:-.04em;margin:0 0 7px}
+.login-help{color:#9aa8bc;font-size:13px;margin:0 0 23px}
+.login-field{display:block;width:100%;min-height:51px;margin:10px 0;padding:0 15px;border-radius:13px;border:1px solid #2a3a54;background:#111a28;color:white}
+.login-action{width:100%;min-height:52px;border:0;border-radius:14px;background:#2563eb;color:white;font-weight:900;letter-spacing:.04em;margin-top:9px}
+.login-secondary{width:100%;min-height:49px;border:1px solid #2a3a54;border-radius:13px;background:#121c2b;color:#e7eef9;font-weight:750;margin-top:10px}
+.login-links{display:flex;justify-content:space-between;gap:12px;margin:17px 0 22px}
+.login-links button{border:0;background:none;color:#8fb3ff;font-size:12px;padding:5px 0}
+.login-note{border:1px solid #31517f;background:#12213a;color:#b8cbed;border-radius:12px;padding:11px 13px;font-size:11px;line-height:1.45;margin-top:18px}
+.login-screen.hidden{display:none}
+@media(max-width:760px){.login-screen{display:flex;flex-direction:column}.login-art{height:32vh;min-height:220px;max-height:310px;flex:none}.login-art img{min-height:100%;height:100%;object-position:center 34%}.login-art:before{background:linear-gradient(0deg,#0b0f18 0%,#0b0f1855 45%,#0b0f1822 100%)}.login-art-copy{left:22px;bottom:17px}.login-art-copy h2{font-size:27px;margin:6px 0}.login-art-copy p{display:none}.login-panel{padding:24px 22px 36px;align-items:flex-start}.login-sub{margin-bottom:22px}.login-title{font-size:21px}}
+
 </style>
 </head>
 <body>
+
+<section class="login-screen" id="loginScreen" aria-label="Ingreso a Delivery Plus">
+  <div class="login-art">
+    <img src="https://raw.githubusercontent.com/Tiendassh/Delivery-plus-Google-uber/main/src/assets/images/futuristic_delivery_rider_1782122077441.jpg" alt="Motociclista de Delivery Plus"/>
+    <div class="login-art-copy"><div class="eyebrow">Logística inteligente · Posadas</div><h2>La evolución<br>del Delivery.</h2><p>Una red conectada para comercios, repartidores y emprendedores.</p></div>
+  </div>
+  <div class="login-panel"><div class="login-content">
+    <div class="login-logo">Delivery<span>Plus</span></div><div class="login-sub">Logistics solutions</div>
+    <h1 class="login-title">Bienvenido a tu próxima jornada</h1>
+    <p class="login-help">Ingresá para explorar la experiencia Delivery Plus.</p>
+    <input class="login-field" id="demoEmail" type="email" placeholder="Correo electrónico" autocomplete="email" aria-label="Correo electrónico">
+    <input class="login-field" id="demoPassword" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
+    <button class="login-action" id="emailDemo">INGRESAR A LA DEMO</button>
+    <button class="login-secondary" id="googleDemo" type="button">Continuar con Google · vista previa</button>
+    <div class="login-links"><button type="button" id="registerDemo">Crear cuenta</button><button type="button" id="recoverDemo">Olvidé mi contraseña</button></div>
+    <div class="login-note">MODO DEMOSTRACIÓN: el acceso es local y no valida cuentas ni procesa autenticación real. Los datos y operaciones son de prueba.</div>
+    <button class="login-secondary" id="guestDemo" type="button">Continuar como invitado</button>
+  </div></div>
+</section>
+
 <div class="app">
 <header class="top">
   <div class="right"><button class="menu" id="openMenu" aria-label="Abrir menú">☰</button><div class="brand">Delivery<b>Plus</b></div></div>
@@ -130,6 +192,13 @@ $('#cancelModal').onclick=closeModal;
 $('#demoForm').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);let msg='Acción de prueba completada.';if(state.role==='COMERCIO')msg='Pedido de prueba creado para '+fd.get('cliente')+'.';if(state.role==='EMPRENDEDOR')msg='Envío de prueba preparado para '+fd.get('cliente')+'.';if(state.role==='IA_ASISTENTE')msg='Consulta registrada en el asistente de demostración.';closeModal();e.target.reset();toast(msg)});
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;const msgs={inicio:'Volviste al resumen principal.',actividad:'Estás viendo la actividad de ejemplo.',mapa:'El mapa muestra una ruta simulada.',billetera:'La billetera contiene importes ficticios.',perfil:'Perfil de usuario de demostración.'};toast(msgs[v]);if(v==='billetera')openModal('Billetera de prueba','Saldo ilustrativo. No hay movimientos de dinero reales.','<p class="field">Saldo disponible: $'+state.balance.toLocaleString('es-AR')+'</p>');if(v==='perfil')openModal('Perfil de demostración','Sesión local sin registro.','<p class="field">Usuario: Invitado Demo<br>Rol: '+roleData[state.role].label+'</p>')}));
 $('#centerMap').onclick=()=>toast('Mapa centrado en Posadas.');$('#toggleRoute').onclick=()=>{state.route=!state.route;$('.route').style.display=state.route?'block':'none';toast(state.route?'Recorrido visible.':'Recorrido oculto.')};
+
+$('#emailDemo').onclick=()=>{ $('#loginScreen').classList.add('hidden'); toast('Sesión de demostración iniciada.'); };
+$('#guestDemo').onclick=()=>{ $('#loginScreen').classList.add('hidden'); toast('Bienvenido a Delivery Plus Demo.'); };
+$('#googleDemo').onclick=()=>toast('Google OAuth se conectará en la versión final. Esta vista previa no inicia sesión.');
+$('#registerDemo').onclick=()=>toast('El registro real se habilitará en la versión final.');
+$('#recoverDemo').onclick=()=>toast('La recuperación de contraseña se habilitará en la versión final.');
+
 render();
 </script>
 </body>
