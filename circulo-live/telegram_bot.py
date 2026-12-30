@@ -232,8 +232,8 @@ async def telegram_webhook(
         )
     elif command == "/fuentes":
         reply = (
-            "Fuentes oficiales para compartir avances y enlaces:\\n"
-            "Adult Time: https://www.adulttime.xxx/\\n"
+            "Fuentes oficiales para compartir avances y enlaces:\n"
+            "Adult Time: https://www.adulttime.xxx/\n"
             "Canal oficial de Adult Time (incluye avances de Pure Taboo): https://www.youtube.com/@AdultTimeHQ\n\n"
             "Pegá acá el enlace del video y elegí «Publicar en el canal». 🎬"
         )
