@@ -14,7 +14,7 @@ BASE = Path(__file__).parent
 DB = Path(os.getenv("CIRCULO_DB", str(BASE / "circulo.db")))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
-app = FastAPI(title="CÍRCULO EN VIVO", version="0.1.0")
+app = FastAPI(title="CÍRCULO EN VIVO", version="0.2.0")
 
 def db():
     DB.parent.mkdir(parents=True, exist_ok=True)
@@ -47,7 +47,7 @@ cada una como Daniela: o Tomás:. Mantené la escena viva y ofrecé una propuest
 
 @app.get("/health")
 def health():
-    return {"ok": True, "app": "circulo-live", "version": "0.1.0"}
+    return {"ok": True, "app": "circulo-live", "version": "0.2.0"}
 
 @app.get("/", response_class=HTMLResponse)
 def home():
@@ -126,3 +126,14 @@ def history(session_id: str):
                          (session_id,)).fetchall()
     if not rows: raise HTTPException(404,"Sesión no encontrada.")
     return {"messages":[dict(x) for x in rows]}
+
+from telegram_bot import router as telegram_router, register_webhook
+app.include_router(telegram_router)
+
+@app.on_event("startup")
+async def configure_telegram():
+    try:
+        await register_webhook()
+    except Exception:
+        # Keep the web app available; Telegram status remains inspectable.
+        pass
