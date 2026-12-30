@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, sqlite3, uuid
+import json, logging, os, sqlite3, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -15,6 +15,7 @@ DB = Path(os.getenv("CIRCULO_DB", str(BASE / "circulo.db")))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 app = FastAPI(title="CÍRCULO EN VIVO", version="0.2.0")
+logger = logging.getLogger("circulo.app")
 
 def db():
     DB.parent.mkdir(parents=True, exist_ok=True)
@@ -135,5 +136,5 @@ async def configure_telegram():
     try:
         await register_webhook()
     except Exception:
-        # Keep the web app available; Telegram status remains inspectable.
-        pass
+        # Keep the web app available, but make Telegram registration failures visible.
+        logger.exception("Telegram webhook registration failed during startup")
