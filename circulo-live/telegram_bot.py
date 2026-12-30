@@ -12,17 +12,18 @@ router = APIRouter()
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
 APP_URL = os.getenv("APP_URL", "https://circulo-en-vivo.onrender.com").rstrip("/")
-# Keep the public product URL separate from the webhook receiver URL.
 WEBHOOK_BASE_URL = (
     os.getenv("TELEGRAM_WEBHOOK_URL", "").strip().rstrip("/")
     or os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
 )
 BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "PosadasVipArgentinaBot").lstrip("@")
+TARGET_CHAT_ID = os.getenv("TELEGRAM_TARGET_CHAT_ID", "").strip()
+
 
 async def _telegram(method: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     if not BOT_TOKEN:
         raise RuntimeError("Telegram bot token is not configured")
-    async with httpx.AsyncClient(timeout=15) as client:
+    async with httpx.AsyncClient(timeout=30) as client:
         response = await client.post(
             f"https://api.telegram.org/bot{BOT_TOKEN}/{method}",
             json=payload or {},
@@ -30,41 +31,34 @@ async def _telegram(method: str, payload: dict[str, Any] | None = None) -> dict[
         response.raise_for_status()
         data = response.json()
         if not data.get("ok"):
-            # Do not include request URLs or token-bearing data in logs/errors.
             raise RuntimeError(f"Telegram API rejected {method}: {data.get('description', 'unknown error')}")
         return data
 
+
 async def register_webhook() -> None:
-    if not BOT_TOKEN:
-        logger.error("Telegram startup skipped: TELEGRAM_BOT_TOKEN is missing")
-        return
-    if not WEBHOOK_SECRET:
-        logger.error("Telegram startup skipped: TELEGRAM_WEBHOOK_SECRET is missing")
-        return
-    if not WEBHOOK_BASE_URL:
-        logger.error("Telegram startup skipped: no TELEGRAM_WEBHOOK_URL or RENDER_EXTERNAL_URL")
+    if not BOT_TOKEN or not WEBHOOK_SECRET or not WEBHOOK_BASE_URL:
+        logger.error("Telegram startup skipped: bot token, webhook secret, or webhook URL missing")
         return
     webhook_url = f"{WEBHOOK_BASE_URL}/telegram/webhook"
-    result = await _telegram("setWebhook", {
+    await _telegram("setWebhook", {
         "url": webhook_url,
         "secret_token": WEBHOOK_SECRET,
-        "allowed_updates": ["message"],
+        "allowed_updates": ["message", "callback_query"],
         "drop_pending_updates": False,
     })
     await _telegram("setMyCommands", {"commands": [
-        {"command": "start", "description": "Entrar a Círculo"},
+        {"command": "start", "description": "Entrar a Posadas VIP"},
         {"command": "catalogo", "description": "Ver el catálogo multimedia"},
         {"command": "novedades", "description": "Ver novedades"},
         {"command": "ayuda", "description": "Cómo usar el bot"},
     ]})
     logger.info("Telegram webhook registered successfully at %s", webhook_url)
 
-async def _send(chat_id: int, text: str) -> None:
-    keyboard = {
-        "inline_keyboard": [[
-            {"text": "Abrir CÍRCULO EN VIVO", "url": APP_URL}
-        ]]
-    }
+
+async def _send(chat_id: int, text: str, reply_markup: dict[str, Any] | None = None) -> None:
+    keyboard = reply_markup or {"inline_keyboard": [[
+        {"text": "Abrir POSADAS VIP", "url": APP_URL}
+    ]]}
     await _telegram("sendMessage", {
         "chat_id": chat_id,
         "text": text,
@@ -72,12 +66,15 @@ async def _send(chat_id: int, text: str) -> None:
         "disable_web_page_preview": True,
     })
 
+
 @router.get("/telegram/status")
 async def telegram_status():
     result: dict[str, Any] = {
         "configured": bool(BOT_TOKEN and WEBHOOK_SECRET and WEBHOOK_BASE_URL),
         "bot_username": BOT_USERNAME,
         "webhook_receiver": f"{WEBHOOK_BASE_URL}/telegram/webhook" if WEBHOOK_BASE_URL else None,
+        "media_upload_enabled": True,
+        "group_publication_configured": bool(TARGET_CHAT_ID),
     }
     if BOT_TOKEN:
         try:
@@ -87,12 +84,25 @@ async def telegram_status():
                 "pending_update_count": info.get("pending_update_count", 0),
                 "last_error_date": info.get("last_error_date"),
                 "last_error_message": info.get("last_error_message"),
-                "has_custom_certificate": info.get("has_custom_certificate", False),
             }
-        except Exception as exc:
+        except Exception:
             logger.exception("Could not retrieve Telegram webhook status")
-            result["telegram_api_error"] = str(exc)
+            result["telegram_api_error"] = "Could not retrieve Telegram webhook status"
     return result
+
+
+def _media_kind(message: dict[str, Any]) -> str | None:
+    if message.get("video"):
+        return "video"
+    if message.get("animation"):
+        return "GIF/animación"
+    if message.get("photo"):
+        return "foto"
+    document = message.get("document") or {}
+    if str(document.get("mime_type", "")).startswith("video/"):
+        return "video"
+    return None
+
 
 @router.post("/telegram/webhook")
 async def telegram_webhook(
@@ -105,41 +115,81 @@ async def telegram_webhook(
         raise HTTPException(status_code=403, detail="Invalid webhook secret")
 
     update = await request.json()
+
+    # Button presses: publish the original Telegram message into the configured group.
+    callback = update.get("callback_query") or {}
+    if callback:
+        data = str(callback.get("data", ""))
+        callback_id = callback.get("id")
+        actor = callback.get("from") or {}
+        await _telegram("answerCallbackQuery", {"callback_query_id": callback_id})
+        if data.startswith("publish:"):
+            if not TARGET_CHAT_ID:
+                await _send(int(actor["id"]), "Todavía falta conectar el grupo de destino. Agregá el bot como administrador del grupo y configuramos ese destino.")
+                return {"ok": True}
+            try:
+                _, source_chat, message_id = data.split(":", 2)
+                await _telegram("copyMessage", {
+                    "chat_id": TARGET_CHAT_ID,
+                    "from_chat_id": int(source_chat),
+                    "message_id": int(message_id),
+                })
+                await _send(int(actor["id"]), "¡Publicado en el grupo! 🎉")
+            except Exception:
+                logger.exception("Could not publish Telegram media")
+                await _send(int(actor["id"]), "No pude publicarlo esta vez. Revisemos que el bot sea administrador del grupo y tenga permiso para enviar multimedia.")
+        elif data == "cancel":
+            await _send(int(actor["id"]), "Listo, publicación cancelada. El video original sigue en este chat.")
+        return {"ok": True}
+
     message = update.get("message") or {}
     chat = message.get("chat") or {}
     chat_id = chat.get("id")
+    if not chat_id:
+        return {"ok": True}
+
+    # Accept video, video files, animations and photos sent directly to the bot.
+    kind = _media_kind(message)
+    if kind:
+        if chat.get("type") != "private":
+            return {"ok": True}
+        caption = (message.get("caption") or "").strip()
+        keyboard = {"inline_keyboard": [
+            [{"text": "📣 Publicar en el grupo", "callback_data": f"publish:{chat_id}:{message.get('message_id')}"}],
+            [{"text": "✖ Cancelar", "callback_data": "cancel"}],
+        ]}
+        note = f"¡{kind.capitalize()} recibido! ❤️"
+        if caption:
+            note += f"\nDescripción: {caption[:500]}"
+        note += "\n\n¿Lo publicamos en el grupo o lo dejamos acá por ahora?"
+        await _send(int(chat_id), note, keyboard)
+        return {"ok": True, "media_received": True}
+
     text = (message.get("text") or "").strip()
-    if not chat_id or not text:
+    if not text:
         return {"ok": True}
 
     command = text.split(maxsplit=1)[0].split("@", 1)[0].lower()
     if command == "/start":
         reply = (
-            "¡Bienvenido/a a Posadas VIP Argentina!\n\n"
-            "Desde acá podés entrar a CÍRCULO EN VIVO y consultar las novedades. "
-            "La biblioteca multimedia se habilitará cuando tenga contenido publicado.\n\n"
+            "¡Bienvenido/a a POSADAS VIP Argentina! ❤️\n\n"
+            "Ya podés mandarme videos, GIFs, fotos y archivos de video directamente por este chat. "
+            "Cuando los reciba, te voy a ofrecer publicarlos en el grupo.\n\n"
             "Usá /catalogo, /novedades o /ayuda."
         )
     elif command == "/catalogo":
-        reply = (
-            "El catálogo multimedia todavía se está preparando. "
-            "No voy a mostrarte enlaces vacíos ni contenido que no esté publicado. "
-            "Entrá a CÍRCULO para ver el estado del proyecto."
-        )
+        reply = "El catálogo web se está conectando. Mientras tanto, podés enviarme videos y compartirlos en el grupo desde acá. ❤️"
     elif command == "/novedades":
-        reply = (
-            "Estamos preparando las primeras publicaciones de CÍRCULO. "
-            "Cuando haya contenido disponible, las novedades aparecerán acá."
-        )
+        reply = "Las novedades y los videos publicados van a aparecer en el grupo de POSADAS VIP."
     elif command == "/ayuda":
         reply = (
-            "Comandos disponibles:\n"
-            "/start — entrar a CÍRCULO\n"
-            "/catalogo — consultar el catálogo\n"
-            "/novedades — últimas novedades\n"
-            "/ayuda — ver esta ayuda"
+            "Cómo usar POSADAS VIP:\n"
+            "1. Mandame un video, GIF o foto por este chat.\n"
+            "2. Tocá «Publicar en el grupo» para compartirlo.\n"
+            "3. O tocá «Cancelar» si todavía no querés publicarlo.\n\n"
+            "/catalogo — catálogo\n/novedades — novedades"
         )
     else:
-        reply = "¡Te leo! Por ahora puedo ayudarte con /catalogo, /novedades y /ayuda."
+        reply = "¡Mandame un video, GIF o foto y te ayudo a compartirlo! ❤️ También podés usar /ayuda."
     await _send(int(chat_id), reply)
     return {"ok": True}
