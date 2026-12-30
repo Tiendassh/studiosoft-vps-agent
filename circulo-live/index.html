@@ -21,8 +21,15 @@ input{width:100%;border:1px solid var(--line);background:#1a1220;border-radius:1
 .gate{border:1px solid var(--line);background:#1b1322;border-radius:20px;padding:18px;margin:8px 0}
 .note{color:var(--muted);font-size:12px;line-height:1.5}.row{display:flex;gap:10px;align-items:center;margin:14px 0}
 @media(max-width:500px){main{padding:14px}.people{gap:8px}.person{padding:12px}}
-</style></head><body><main>
+.video-feature{margin:4px 0 18px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#17101d}.video-feature video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;background:#09070c}.video-meta{padding:12px 14px}.video-meta strong{display:block}.video-meta a{color:#ff9cc4;font-size:13px;text-decoration:none}.video-meta p{margin:5px 0;color:var(--muted);font-size:12px}</style></head><body><main>
 <header><div class="brand">CÍRCULO <span style="color:var(--pink)">EN VIVO</span></div><div class="live">● EXPERIENCIA PRIVADA</div></header>
+<section class="video-feature" aria-label="Video destacado">
+<video controls playsinline preload="metadata" poster="https://images.pexels.com/videos/2499611/free-video-2499611.jpg?fit=crop&w=1200&h=675&auto=compress&cs=tinysrgb">
+<source src="https://player.vimeo.com/external/342571552.hd.mp4?s=6aa6f164de3812abadff3dde86d19f7a074a8a66&profile_id=175&oauth2_token_id=57447761" type="video/mp4">
+Tu navegador no pudo cargar el video. <a href="https://www.pexels.com/video/2499611/">Abrir video</a>.
+</video>
+<div class="video-meta"><strong>▶ Video destacado</strong><p>Video de muestra de Pexels · Reproducción integrada.</p><a href="https://www.pexels.com/video/2499611/" target="_blank" rel="noopener">Ver publicación original y autor</a></div>
+</section>
 <section class="hero"><h1>La noche<br><span style="color:#f477ad">empieza acá.</span></h1><p>Conocé, conversá y descubrí qué surge cuando hay confianza.</p></section>
 <section class="people"><div class="person"><div class="avatar">🌹</div><strong>Daniela · 35</strong><small>Cálida, espontánea, toma la iniciativa.</small></div><div class="person"><div class="avatar">🥃</div><strong>Tomás · 38</strong><small>Relajado, cómplice y curioso.</small></div></section>
 <section class="gate" id="gate"><strong>Un espacio para personas adultas</strong><p class="note">Esta demo contiene conversaciones sugerentes no gráficas. Los personajes son ficticios. Confirmá que tenés 18 años o más para entrar.</p><div class="row"><input id="age" type="checkbox" style="width:20px"><label for="age">Tengo 18 años o más.</label></div><button class="primary" onclick="start()">Entrar a Círculo</button></section>
