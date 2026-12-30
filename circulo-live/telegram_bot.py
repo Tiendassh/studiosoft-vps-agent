@@ -51,6 +51,7 @@ async def register_webhook() -> None:
         {"command": "catalogo", "description": "Ver el catálogo multimedia"},
         {"command": "novedades", "description": "Ver novedades"},
         {"command": "ayuda", "description": "Cómo usar el bot"},
+        {"command": "fuentes", "description": "Fuentes oficiales de video"},
     ]})
     logger.info("Telegram webhook registered successfully at %s", webhook_url)
 
@@ -150,22 +151,32 @@ async def telegram_webhook(
 
     # Accept video, video files, animations and photos sent directly to the bot.
     kind = _media_kind(message)
-    if kind:
+    text = (message.get("text") or "").strip()
+    is_video_source_link = (
+        text.startswith(("https://", "http://"))
+        and any(domain in text.lower() for domain in (
+            "adulttime.xxx", "adulttime.com", "youtube.com", "youtu.be"
+        ))
+    )
+    if kind or is_video_source_link:
         if chat.get("type") != "private":
             return {"ok": True}
         caption = (message.get("caption") or "").strip()
         keyboard = {"inline_keyboard": [
-            [{"text": "📣 Publicar en el grupo", "callback_data": f"publish:{chat_id}:{message.get('message_id')}"}],
+            [{"text": "📣 Publicar en el canal", "callback_data": f"publish:{chat_id}:{message.get('message_id')}"}],
             [{"text": "✖ Cancelar", "callback_data": "cancel"}],
         ]}
-        note = f"¡{kind.capitalize()} recibido! ❤️"
+        if is_video_source_link and not kind:
+            note = "¡Enlace recibido! 🎬\n"
+            note += "Puedo compartir el enlace oficial en POSADAS VIP."
+        else:
+            note = f"¡{kind.capitalize()} recibido! ❤️"
         if caption:
             note += f"\nDescripción: {caption[:500]}"
-        note += "\n\n¿Lo publicamos en el grupo o lo dejamos acá por ahora?"
+        note += "\n\n¿Lo publicamos en el canal o lo dejamos acá por ahora?"
         await _send(int(chat_id), note, keyboard)
-        return {"ok": True, "media_received": True}
+        return {"ok": True, "media_received": True, "link_received": is_video_source_link}
 
-    text = (message.get("text") or "").strip()
     if not text:
         return {"ok": True}
 
@@ -181,6 +192,13 @@ async def telegram_webhook(
         reply = "El catálogo web se está conectando. Mientras tanto, podés enviarme videos y compartirlos en el grupo desde acá. ❤️"
     elif command == "/novedades":
         reply = "Las novedades y los videos publicados van a aparecer en el grupo de POSADAS VIP."
+    elif command == "/fuentes":
+        reply = (
+            "Fuentes oficiales para compartir avances y enlaces:\\n"
+            "Adult Time: https://www.adulttime.xxx/\\n"
+            "Adult Time en YouTube (incluye avances de Pure Taboo): https://www.youtube.com/@AdultTimeHQ\\n\\n"
+            "Pegá acá el enlace del video y elegí «Publicar en el canal». 🎬"
+        )
     elif command == "/ayuda":
         reply = (
             "Cómo usar POSADAS VIP:\n"
