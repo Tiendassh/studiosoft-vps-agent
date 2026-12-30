@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b16"><title>CÍRCULO EN VIVO</title>
+<style>
+:root{color-scheme:dark;--bg:#100b16;--panel:#1b1322;--line:#38243c;--pink:#ed5a9b;--muted:#b9aaba;--text:#fff7fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#48203d 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0 16px}
+.brand{font-weight:850;letter-spacing:.12em}.live{color:#ff8ab8;font-size:12px;letter-spacing:.15em}
+.hero{padding:26px 2px 18px}.hero h1{font-size:clamp(30px,7vw,48px);line-height:1;margin:0 0 10px}.hero p{color:var(--muted);margin:0}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.person{border:1px solid var(--line);border-radius:18px;padding:16px;background:linear-gradient(145deg,#2a172a,#17101d)}
+.avatar{font-size:30px}.person strong{display:block;margin-top:7px}.person small{color:var(--muted)}
+#chat{display:none;flex:1;min-height:300px;border:1px solid var(--line);background:#140e1b;border-radius:20px;padding:14px;overflow:auto}
+.bubble{max-width:92%;padding:12px 14px;margin:9px 0;border-radius:15px;background:#28192d;line-height:1.45;white-space:pre-wrap}
+.bubble.me{margin-left:auto;background:#542542}.who{font-size:11px;color:#ff9cc4;font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip,button{border:1px solid #74405e;background:#2a1729;color:white;border-radius:999px;padding:10px 14px;font-weight:650;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#b72d70,#e65b91);border:0;padding:13px 18px}
+input{width:100%;border:1px solid var(--line);background:#1a1220;border-radius:14px;padding:14px;color:white;font:inherit}
+.composer{display:none;gap:8px;margin-top:12px}.composer input{flex:1;min-width:0}.composer button{border-radius:14px}
+.gate{border:1px solid var(--line);background:#1b1322;border-radius:20px;padding:18px;margin:8px 0}
+.note{color:var(--muted);font-size:12px;line-height:1.5}.row{display:flex;gap:10px;align-items:center;margin:14px 0}
+@media(max-width:500px){main{padding:14px}.people{gap:8px}.person{padding:12px}}
+</style></head><body><main>
+<header><div class="brand">CÍRCULO <span style="color:var(--pink)">EN VIVO</span></div><div class="live">● EXPERIENCIA PRIVADA</div></header>
+<section class="hero"><h1>La noche<br><span style="color:#f477ad">empieza acá.</span></h1><p>Conocé, conversá y descubrí qué surge cuando hay confianza.</p></section>
+<section class="people"><div class="person"><div class="avatar">🌹</div><strong>Daniela · 35</strong><small>Cálida, espontánea, toma la iniciativa.</small></div><div class="person"><div class="avatar">🥃</div><strong>Tomás · 38</strong><small>Relajado, cómplice y curioso.</small></div></section>
+<section class="gate" id="gate"><strong>Un espacio para personas adultas</strong><p class="note">Esta demo contiene conversaciones sugerentes no gráficas. Los personajes son ficticios. Confirmá que tenés 18 años o más para entrar.</p><div class="row"><input id="age" type="checkbox" style="width:20px"><label for="age">Tengo 18 años o más.</label></div><button class="primary" onclick="start()">Entrar a Círculo</button></section>
+<section id="chat"></section><div class="actions" id="quick" style="display:none">
+<button class="chip" onclick="sendQuick('Sorpréndanme los dos.')">✨ Sorpréndanme</button><button class="chip" onclick="sendQuick('Quiero compartir una historia y comentarla.')">🎬 Compartir una historia</button><button class="chip" onclick="sendQuick('Propongan un juego para los tres.')">🎲 Un juego entre los tres</button>
+</div><form class="composer" id="form" onsubmit="send(event)"><input id="message" maxlength="1200" placeholder="Escribí algo para los dos…" autocomplete="off"><button class="primary">Enviar</button></form>
+<p class="note" style="margin-top:16px">Demo inicial · Personajes ficticios · Conversaciones guardadas en esta instalación. No hay usuarios reales conectados todavía.</p>
+</main><script>
+let sid=null;const chat=document.getElementById('chat');
+function bubble(m,me=false){const d=document.createElement('div');d.className='bubble'+(me?' me':'');const w=document.createElement('div');w.className='who';w.textContent=me?'VOS':m.speaker.toUpperCase();const c=document.createElement('div');c.textContent=m.content;d.append(w,c);chat.append(d);chat.scrollTop=chat.scrollHeight}
+async function start(){if(!document.getElementById('age').checked){alert('Confirmá que tenés 18 años o más.');return}const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adult_confirmed:true})});const d=await r.json();sid=d.session_id;document.getElementById('gate').style.display='none';chat.style.display='block';document.getElementById('quick').style.display='flex';document.getElementById('form').style.display='flex';d.messages.forEach(m=>bubble(m))}
+async function send(e){e.preventDefault();const el=document.getElementById('message');const v=el.value.trim();if(!v||!sid)return;el.value='';bubble({content:v},true);await ask(v)}
+async function sendQuick(v){if(!sid)return;bubble({content:v},true);await ask(v)}
+async function ask(v){const b=document.querySelector('.composer button');b.disabled=true;b.textContent='…';try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,message:v})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');d.messages.forEach(m=>bubble(m))}catch(e){bubble({speaker:'CÍRCULO',content:'Se cortó la conexión. Probá de nuevo en un momento.'})}finally{b.disabled=false;b.textContent='Enviar'}}
+</script></body></html>
