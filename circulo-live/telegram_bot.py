@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import random
 from typing import Any
 
 import httpx
@@ -52,6 +53,10 @@ async def register_webhook() -> None:
         {"command": "novedades", "description": "Ver novedades"},
         {"command": "ayuda", "description": "Cómo usar el bot"},
         {"command": "fuentes", "description": "Fuentes oficiales de video"},
+        {"command": "argentina", "description": "Espacios y consignas argentinas"},
+        {"command": "consigna", "description": "Una consigna para conversar"},
+        {"command": "idiomas", "description": "Idiomas y traducciones"},
+        {"command": "salas", "description": "Entrar al universo Círculo"},
     ]})
     logger.info("Telegram webhook registered successfully at %s", webhook_url)
 
@@ -192,11 +197,44 @@ async def telegram_webhook(
         reply = "El catálogo web se está conectando. Mientras tanto, podés enviarme videos y compartirlos en el grupo desde acá. ❤️"
     elif command == "/novedades":
         reply = "Las novedades y los videos publicados van a aparecer en el grupo de POSADAS VIP."
+    elif command == "/argentina":
+        reply = (
+            "🇦🇷 CÍRCULO ARGENTINA\n\n"
+            "Un espacio para hablar sin caretas, siempre entre personas adultas y con respeto.\n"
+            "• Historias y confesiones voluntarias\n"
+            "• Fantasías conversadas, sin presión\n"
+            "• Encuestas, debates y recomendaciones\n"
+            "• Consignas con sabor argentino: mate, previa, viajes, citas y vida cotidiana\n\n"
+            "La participación es opcional: podés mirar, comentar o pasar."
+        )
+    elif command == "/consigna":
+        prompts = [
+            "🇦🇷 ¿Qué tema te da curiosidad hablar, pero casi nunca aparece en una charla entre amigos?\nEN: What topic are you curious to discuss but rarely bring up with friends?",
+            "💬 Sin dar nombres ni datos personales: ¿qué escena de una película te hizo pensar distinto sobre el deseo?\nEN: Without names or personal details, what movie scene changed how you think about desire?",
+            "🎭 ¿Te atraen más las historias con misterio, tensión romántica o humor? ¿Por qué?\nEN: Are you more into stories with mystery, romantic tension, or humor?",
+            "🗳️ Elegí una: mirar en silencio, comentar en vivo o debatir después.\nEN: Choose one: watch quietly, chat live, or discuss afterwards."
+        ]
+        reply = "🎲 CONSIGNA DE HOY\n\n" + random.choice(prompts) + "\n\nCompartí solo lo que quieras. También vale pasar."
+    elif command == "/idiomas":
+        reply = (
+            "🌎 IDIOMAS EN CÍRCULO\n\n"
+            "La comunidad arranca en español rioplatense. Vamos a sumar fichas bilingües ES/EN "
+            "y traducciones de títulos, sinopsis y consignas.\n"
+            "Si compartís un enlace, indicá el idioma original y si tiene subtítulos. "
+            "No vamos a inventar subtítulos ni atribuir traducciones que no estén disponibles."
+        )
+    elif command == "/salas":
+        reply = (
+            "🎬 CÍRCULO: VIDEO + CHAT\n\n"
+            "La idea es mirar el contenido y conversar en la misma sala, desde el celular o la compu. "
+            "Estamos preparando esa experiencia.\n\n"
+            f"Entrá desde acá: {APP_URL}"
+        )
     elif command == "/fuentes":
         reply = (
-            "Fuentes oficiales para compartir avances y enlaces:\\n"
-            "Adult Time: https://www.adulttime.xxx/\\n"
-            "Adult Time en YouTube (incluye avances de Pure Taboo): https://www.youtube.com/@AdultTimeHQ\\n\\n"
+            "Fuentes oficiales para compartir avances y enlaces:\n"
+            "Adult Time: https://www.adulttime.xxx/\n"
+            "Canal oficial de Adult Time (incluye avances de Pure Taboo): https://www.youtube.com/@AdultTimeHQ\n\n"
             "Pegá acá el enlace del video y elegí «Publicar en el canal». 🎬"
         )
     elif command == "/ayuda":
@@ -208,6 +246,6 @@ async def telegram_webhook(
             "/catalogo — catálogo\n/novedades — novedades"
         )
     else:
-        reply = "¡Mandame un video, GIF o foto y te ayudo a compartirlo! ❤️ También podés usar /ayuda."
+        reply = "¡Bienvenido a Círculo! ❤️ Usá /argentina, /consigna, /idiomas, /salas o /fuentes. También podés mandarme un enlace oficial o contenido que tengas permiso para compartir."
     await _send(int(chat_id), reply)
     return {"ok": True}
